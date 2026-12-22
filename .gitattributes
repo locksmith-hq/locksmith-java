@@ -1,0 +1,3 @@
+src/main/java/com/withlocksmith/sdk/model/** linguist-generated=true
+src/main/java/com/withlocksmith/sdk/ManagementOperations.java linguist-generated=true
+spec/*.json linguist-generated=true

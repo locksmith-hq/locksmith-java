@@ -1,3 +1,5 @@
+# The same bytes on every system: generated files and shared scenarios are compared.
+* text=auto eol=lf
 src/main/java/com/withlocksmith/sdk/model/** linguist-generated=true
 src/main/java/com/withlocksmith/sdk/ManagementOperations.java linguist-generated=true
 spec/*.json linguist-generated=true

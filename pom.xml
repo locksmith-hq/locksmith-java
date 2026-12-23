@@ -63,6 +63,47 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.7.0</version>
       </plugin>
+      <!-- `mvn verify` (CI) fails when the tests run less than this share of the lines we write. Never lower it to make a
+           change pass: write the test. The report is target/site/jacoco/index.html. -->
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.16</version>
+        <configuration>
+          <excludes>
+            <!-- Generated. -->
+            <exclude>com/withlocksmith/sdk/model/**</exclude>
+            <exclude>com/withlocksmith/sdk/ManagementOperations*</exclude>
+          </excludes>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>coverage</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>report</goal>
+              <goal>check</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <rule>
+                  <limits>
+                    <limit>
+                      <counter>LINE</counter>
+                      <minimum>0.85</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <artifactId>maven-jar-plugin</artifactId>
         <version>3.5.1</version>

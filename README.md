@@ -130,7 +130,7 @@ that is how it is sent. The SDK logs nothing.
 Needs a JDK (17 or later; 21 for the formatter), Maven and `python3`, which runs the generator and the mock server.
 
 ```sh
-mvn verify                          # tests, jar, sources, javadoc
+mvn verify                          # tests, 85% coverage of the code that is not generated, jar, sources, javadoc
 mvn spotless:apply                  # format
 python3 tools/generate.py           # after a spec sync: rewrite the generated code
 python3 tools/generate.py --check   # what CI runs: fail if it is stale

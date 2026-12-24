@@ -62,7 +62,10 @@ public final class LocksmithException extends RuntimeException {
         return title;
     }
 
-    /** From the control plane: the problem's detail, or an OAuth error description. */
+    /**
+     * The problem's detail (control plane), the gateway's explanation of a refusal, or an OAuth
+     * error description.
+     */
     public @Nullable String detail() {
         return detail;
     }
@@ -97,6 +100,9 @@ public final class LocksmithException extends RuntimeException {
         String detail = field(root, "detail", held);
         if (detail == null) {
             detail = field(root, "error_description", held);
+        }
+        if (detail == null) {
+            detail = field(root, "message", held);
         }
         String error = field(root, "error", held);
         String reason = field(root, "reason", held);

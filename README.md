@@ -111,7 +111,7 @@ do not know, so an answer from a newer server still parses.
 ## Errors, timeouts and redirects
 
 A failure is a `LocksmithException` (unchecked): from the gateway with `status()`, `error()` (such as `no_grant`),
-`reason()` and `requestId()`; from the control plane with `status()`, `title()` and `detail()`. When there was no
+`reason()`, `requestId()` and, when the gateway explains it, `detail()`; from the control plane with `status()`, `title()` and `detail()`. When there was no
 answer `status()` is 0, `isTimeout()` says whether time ran out (`timeout(...)` on the builder, 30 seconds by default)
 and `getCause()` has the cause. Nothing is retried.
 

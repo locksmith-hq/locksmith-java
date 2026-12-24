@@ -124,6 +124,29 @@ class ClientTest {
         return seen.stream().filter(request -> request.path.equals(path)).count();
     }
 
+    @Test
+    void aGatewayRefusalSaysWhyWithoutTheToken() {
+        String why = "this secret can only be used on https://api.example.com";
+        respond =
+                request ->
+                        request.isExchange()
+                                ? token(900)
+                                : new Answer(
+                                        403,
+                                        "{\"error\":\"no_grant\",\"message\":\""
+                                                + why
+                                                + " (tok)\",\"request_id\":\"r1\"}");
+
+        var refused = assertThrows(LocksmithException.class, () -> agent().listGrants());
+
+        String expected = why + " (" + SecretString.REDACTED + ")";
+        assertEquals("no_grant", refused.error());
+        assertEquals(expected, refused.detail());
+        assertTrue(
+                refused.getMessage().endsWith("(no_grant): " + expected + " [request r1]"),
+                refused.getMessage());
+    }
+
     private LocksmithAgent.Builder builder() {
         var builder = LocksmithAgent.builder();
         builder.environment = Map.<String, String>of()::get;

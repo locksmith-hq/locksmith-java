@@ -5,12 +5,13 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The management API, called with a person's access token. One method per operation; calls block,
- * and failures raise {@link LocksmithException}. Thread-safe.
+ * The management API, called with an API key or a person's access token. One method per operation;
+ * calls block, and failures raise {@link LocksmithException}. Thread-safe.
  */
 // Jackson would call every getX() operation if a client ended up in an object being logged.
 @JsonAutoDetect(
@@ -32,7 +33,7 @@ public final class LocksmithManagement extends ManagementOperations {
         this.orgId = builder.orgId;
     }
 
-    /** Starts building a client. The base URL and a token are required. */
+    /** Starts building a client. The base URL is required, and so is an API key or a token. */
     public static Builder builder() {
         return new Builder();
     }
@@ -63,6 +64,7 @@ public final class LocksmithManagement extends ManagementOperations {
 
     /** Builds a {@link LocksmithManagement}. */
     public static final class Builder {
+        Function<String, @Nullable String> environment = System::getenv;
         private @Nullable URI baseUrl;
         private @Nullable Supplier<String> token;
         private @Nullable String orgId;
@@ -77,7 +79,9 @@ public final class LocksmithManagement extends ManagementOperations {
             return this;
         }
 
-        /** The person's access token. */
+        /**
+         * An API key, or a person's access token. Unset: the API key in {@code LOCKSMITH_API_KEY}.
+         */
         public Builder token(String token) {
             Transport.notEmpty(token, "token");
             return token(() -> token);
@@ -109,8 +113,15 @@ public final class LocksmithManagement extends ManagementOperations {
 
         /** The client. */
         public LocksmithManagement build() {
+            Supplier<String> token = this.token;
             if (token == null) {
-                throw new IllegalArgumentException("A token is required.");
+                String key = environment.apply("LOCKSMITH_API_KEY");
+                if (key == null || key.isEmpty()) {
+                    throw new IllegalArgumentException(
+                            "An API key or a token is required: call token(), or set"
+                                    + " LOCKSMITH_API_KEY.");
+                }
+                token = () -> key;
             }
             return new LocksmithManagement(this, token);
         }

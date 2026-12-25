@@ -6,7 +6,7 @@ The Java and Kotlin client for [Locksmith](https://github.com/locksmith-hq/locks
   agent token, keeps it fresh, lists grants, relays HTTP calls through the gateway, gets AWS credentials and uses KMS
   keys. It never holds a stored secret.
 - `LocksmithManagement`: the management API, generated from `spec/control-plane.json`. A person or an admin tool calls
-  it with the person's access token.
+  it with an API key or the person's access token.
 
 Version 0.1.0-beta.1, Apache-2.0. Not published to Maven Central yet. It needs Jackson and nothing else at run time;
 nullness is annotated with JSpecify, so Kotlin sees which values may be null.
@@ -94,8 +94,8 @@ import com.withlocksmith.sdk.model.*;
 
 LocksmithManagement client = LocksmithManagement.builder()
         .baseUrl("https://locksmith.example.com")
-        .token(personToken)     // or a Supplier that returns a fresh one
-        .orgId("org_team")      // optional: the workspace
+        .token(apiKey)          // or a person's token, or a Supplier; left out: LOCKSMITH_API_KEY
+        .orgId("org_team")      // optional: the workspace; an API key belongs to one and needs none
         .build();
 
 Agent agent = client.getAgent("agt_a");

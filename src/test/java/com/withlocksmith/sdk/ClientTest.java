@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import com.withlocksmith.sdk.model.Agent;
+import com.withlocksmith.sdk.model.ListAgentsQuery;
 import com.withlocksmith.sdk.model.ProjectRole;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -324,6 +325,20 @@ class ClientTest {
     }
 
     @Test
+    void theApiKeyComesFromTheEnvironmentUnlessATokenIsGiven() {
+        respond = request -> ok("{\"items\":[]}");
+        var builder = LocksmithManagement.builder().baseUrl(url);
+        builder.environment = Map.of("LOCKSMITH_API_KEY", "lsuk_env")::get;
+        var client = builder.build();
+        client.listAgents(ListAgentsQuery.builder().build());
+        builder.token("person").build().listAgents(ListAgentsQuery.builder().build());
+        assertEquals(
+                List.of("Bearer lsuk_env", "Bearer person"),
+                seen.stream().map(Seen::authorization).toList());
+        assertFalse(client.toString().contains("lsuk_"));
+    }
+
+    @Test
     void theTokenGoesToTheGatewayOnly() throws Exception {
         var status = new AtomicInteger(401);
         respond = request -> request.isExchange() ? token(900) : new Answer(status.get(), "{}");
@@ -492,7 +507,9 @@ class ClientTest {
         assertRefused(() -> builder().agentToken("tok").gatewayUrl("/relative").build());
         assertRefused(() -> builder().agentToken("tok").gatewayUrl("ftp://x").build());
         assertRefused(() -> builder().gatewayUrl(url).enrollmentSecret("lse_a").build());
-        assertRefused(() -> LocksmithManagement.builder().baseUrl(url).build());
+        var noKey = LocksmithManagement.builder().baseUrl(url);
+        noKey.environment = Map.of("LOCKSMITH_API_KEY", "")::get;
+        assertRefused(noKey::build);
         assertRefused(() -> management().token(""));
         var following = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
         assertRefused(() -> management().httpClient(following).build());

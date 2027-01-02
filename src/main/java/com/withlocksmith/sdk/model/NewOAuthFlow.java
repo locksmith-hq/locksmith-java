@@ -10,12 +10,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * The API's <code>NewOAuthFlow</code>.
  *
- * @param environmentId The environment of the project whose seal key the token set is sealed to.
  * @param provider A provider with an OAuth sign-in (<code>GET /v1/integrations/oauth-apps</code>).
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record NewOAuthFlow(
-        @JsonProperty("environment_id") String environmentId,
         @JsonProperty("provider") String provider) {
     /** Starts a new one; set the required properties before {@link Builder#build()}. */
     public static Builder builder() {
@@ -24,16 +22,9 @@ public record NewOAuthFlow(
 
     /** Builds a {@link NewOAuthFlow}. */
     public static final class Builder {
-        private @Nullable String environmentId;
         private @Nullable String provider;
 
         private Builder() {}
-
-        /** Sets <code>environmentId</code> (required). */
-        public Builder environmentId(String environmentId) {
-            this.environmentId = environmentId;
-            return this;
-        }
 
         /** Sets <code>provider</code> (required). */
         public Builder provider(String provider) {
@@ -44,7 +35,6 @@ public record NewOAuthFlow(
         /** The finished value. */
         public NewOAuthFlow build() {
             return new NewOAuthFlow(
-                    Objects.requireNonNull(environmentId, "environmentId"),
                     Objects.requireNonNull(provider, "provider"));
         }
     }

@@ -9,23 +9,27 @@ import java.time.Instant;
 /**
  * The API's <code>Environment</code>.
  *
+ * @param agentLimits <code>agent_limits</code>
  * @param createdAt <code>created_at</code>
  * @param description <code>description</code>
  * @param id <code>id</code>
  * @param name <code>name</code>
  * @param production Tagged production: guarded in the console. Not tied to the environment's name or place.
  * @param projectId <code>project_id</code>
+ * @param requireApproval Changes to its secrets wait for approval.
  * @param restricted Restricted: only the workspace's owners and admins, the project's admins and those granted it reach its secrets (PK-3).
  * @param updatedAt <code>updated_at</code>
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Environment(
+        @JsonProperty("agent_limits") EnvironmentAgentLimits agentLimits,
         @JsonProperty("created_at") Instant createdAt,
         @JsonProperty("description") String description,
         @JsonProperty("id") String id,
         @JsonProperty("name") String name,
         @JsonProperty("production") boolean production,
         @JsonProperty("project_id") String projectId,
+        @JsonProperty("require_approval") boolean requireApproval,
         @JsonProperty("restricted") boolean restricted,
         @JsonProperty("updated_at") Instant updatedAt) {
 }

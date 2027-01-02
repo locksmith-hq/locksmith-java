@@ -24,9 +24,6 @@ public record ApprovalState(@JsonValue String value) {
     /** <code>expired</code> */
     public static final ApprovalState EXPIRED = new ApprovalState("expired");
 
-    /** <code>withdrawn</code> */
-    public static final ApprovalState WITHDRAWN = new ApprovalState("withdrawn");
-
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public ApprovalState {
         Objects.requireNonNull(value);

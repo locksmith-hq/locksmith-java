@@ -14,7 +14,7 @@ import java.time.Instant;
  * @param at <code>at</code>
  * @param attrs Identifier-typed attributes only: the issuer's host, the sign-in method, a reason code.
  * @param digest This event's SHA-256 chain digest, lowercase hex.
- * @param kind Static event code: <code>auth.sign_in</code>, <code>auth.sign_out</code>, <code>auth.email_code.sent</code>, <code>auth.email_code.passed</code>, <code>auth.email_code.failed</code>, <code>auth.email_code.switched</code>, <code>auth.identity_linked</code> or <code>auth.verify_failed</code>.
+ * @param kind Static event code: <code>auth.sign_in</code>, <code>auth.sign_out</code>, <code>auth.email_code.sent</code>, <code>auth.email_code.passed</code>, <code>auth.email_code.failed</code>, <code>auth.email_code.switched</code>, <code>auth.authenticator.added</code>, <code>auth.authenticator.removed</code>, <code>auth.authenticator.passed</code>, <code>auth.authenticator.failed</code>, <code>auth.recovery_code.used</code>, <code>auth.device.added</code>, <code>auth.device.signed_out</code>, <code>auth.identity_linked</code>, <code>auth.verify_failed</code>, <code>account.deletion_requested</code>, <code>account.deletion_cancelled</code>, <code>account.suspended</code> or <code>account.reinstated</code>.
  * @param outcome <code>ok</code>, or <code>denied</code> for a refused sign-in or a code that stopped working.
  * @param seq Position in the user's chain, starting at 1 with no gaps.
  */

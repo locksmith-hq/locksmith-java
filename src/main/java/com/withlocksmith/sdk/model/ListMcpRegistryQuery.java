@@ -9,11 +9,13 @@ import org.jspecify.annotations.Nullable;
 /**
  * The optional parameters of <code>listMcpRegistry</code>.
  *
+ * @param cursor <code>next_cursor</code> of the page before.
  * @param limit At most 100; default 30.
- * @param search Words to look for in the server's title, name or description.
+ * @param search Words to look for in the server's name. The registry takes at least 3 characters: a shorter search finds only what the API mirrored.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ListMcpRegistryQuery(
+        @JsonProperty("cursor") @Nullable String cursor,
         @JsonProperty("limit") @Nullable Long limit,
         @JsonProperty("search") @Nullable String search) {
     /** Starts a new one; set the required properties before {@link Builder#build()}. */
@@ -23,10 +25,17 @@ public record ListMcpRegistryQuery(
 
     /** Builds a {@link ListMcpRegistryQuery}. */
     public static final class Builder {
+        private @Nullable String cursor;
         private @Nullable Long limit;
         private @Nullable String search;
 
         private Builder() {}
+
+        /** Sets <code>cursor</code>. */
+        public Builder cursor(@Nullable String cursor) {
+            this.cursor = cursor;
+            return this;
+        }
 
         /** Sets <code>limit</code>. */
         public Builder limit(@Nullable Long limit) {
@@ -43,6 +52,7 @@ public record ListMcpRegistryQuery(
         /** The finished value. */
         public ListMcpRegistryQuery build() {
             return new ListMcpRegistryQuery(
+                    cursor,
                     limit,
                     search);
         }

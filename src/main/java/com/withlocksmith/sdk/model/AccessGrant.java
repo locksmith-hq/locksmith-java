@@ -11,12 +11,14 @@ import org.jspecify.annotations.Nullable;
  * One key, every secret of one environment, or every secret of a project, given to one member or one group.
  *
  * @param active Not expired.
+ * @param agentId The one agent of the member it was given to: their other agents, and the member, get nothing from it. Unset when it is the member's own.
  * @param canManage Whether the caller may renew or change it (they manage its project).
  * @param canWrite Also writes new versions; otherwise they see it and their agents use it.
  * @param createdAt <code>created_at</code>
  * @param createdBy Public id of the user who gave it.
  * @param environmentId The environment; unset for every environment of the project (new ones included).
  * @param expiresAt When it ends by itself; unset until removed.
+ * @param fromRequest Given by a yes to an access request, so it always ends and is removed, not changed.
  * @param groupId The group it was given to (Team; unset for a member).
  * @param id <code>id</code>
  * @param projectId <code>project_id</code>
@@ -27,12 +29,14 @@ import org.jspecify.annotations.Nullable;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record AccessGrant(
         @JsonProperty("active") boolean active,
+        @JsonProperty("agent_id") @Nullable String agentId,
         @JsonProperty("can_manage") boolean canManage,
         @JsonProperty("can_write") boolean canWrite,
         @JsonProperty("created_at") Instant createdAt,
         @JsonProperty("created_by") @Nullable String createdBy,
         @JsonProperty("environment_id") @Nullable String environmentId,
         @JsonProperty("expires_at") @Nullable Instant expiresAt,
+        @JsonProperty("from_request") boolean fromRequest,
         @JsonProperty("group_id") @Nullable String groupId,
         @JsonProperty("id") String id,
         @JsonProperty("project_id") String projectId,

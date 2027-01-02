@@ -21,6 +21,15 @@ public record GatewayBindingKind(@JsonValue String value) {
     /** <code>aws</code> */
     public static final GatewayBindingKind AWS = new GatewayBindingKind("aws");
 
+    /** <code>gcp</code> */
+    public static final GatewayBindingKind GCP = new GatewayBindingKind("gcp");
+
+    /** <code>ssh</code> */
+    public static final GatewayBindingKind SSH = new GatewayBindingKind("ssh");
+
+    /** <code>pg</code> */
+    public static final GatewayBindingKind PG = new GatewayBindingKind("pg");
+
     /** <code>mcp</code> */
     public static final GatewayBindingKind MCP = new GatewayBindingKind("mcp");
 

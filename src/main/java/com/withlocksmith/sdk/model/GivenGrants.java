@@ -12,7 +12,7 @@ import java.util.List;
  * @param accessGrants Given to users (new or given again).
  * @param agentGrants Keys given to agents.
  * @param scopeGrants Whole environments and projects given to agents (new or given again).
- * @param unchanged Agent and key pairs left as they were: the agent already held relay use of the key.
+ * @param unchanged Agent and target pairs left as they were: the agent already held relay use of the key, or a grant of the environment or project that lasts longer than the caller could give.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GivenGrants(

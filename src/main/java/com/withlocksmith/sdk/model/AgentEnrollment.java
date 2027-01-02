@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * The response that shows an enrollment secret, once. No <code>Debug</code>.
  *
  * @param agent <code>agent</code>
- * @param enrollmentSecret Exchange at <code>POST /v1/agent-tokens</code>. Shown only in this response; only its Argon2id hash is stored, so it cannot be read back. Not a vault secret. Sensitive: left out of toString.
+ * @param enrollmentSecret Exchange at <code>POST /v1/agent-tokens</code>. Shown only in this response; only its Argon2id hash is stored, so it cannot be read back. Not a vault secret. Empty when the agent was registered with <code>with_enrollment_secret: false</code>. Sensitive: left out of toString.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record AgentEnrollment(

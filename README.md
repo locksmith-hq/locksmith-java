@@ -3,8 +3,8 @@
 The Java and Kotlin client for [Locksmith](https://github.com/locksmith-hq/locksmith), for Java 17 and later:
 
 - `LocksmithAgent`: what an agent calls. It exchanges an enrollment secret or a workload's OIDC token for a short-lived
-  agent token, keeps it fresh, lists grants, relays HTTP calls through the gateway, gets AWS credentials and uses KMS
-  keys. It never holds a stored secret.
+  agent token, keeps it fresh, lists grants, relays HTTP calls through the gateway, gets AWS and Google
+  Cloud credentials and uses KMS keys. It never holds a stored secret.
 - `LocksmithManagement`: the management API, generated from `spec/control-plane.json`. A person or an admin tool calls
   it with an API key or the person's access token.
 
@@ -47,6 +47,8 @@ response.status();   // the upstream's status: data, not an exception
 response.text();     // or response.body() for the bytes
 
 AwsCredentials aws = agent.awsCredentials(AwsCredentialsRequest.forRole("arn:aws:iam::123456789012:role/deploy"));
+GcpCredentials gcp = agent.gcpCredentials(GcpCredentialsRequest.forSecret(grant.secretId()));
+gcp.accessToken().reveal();
 ```
 
 Ways to sign in:
@@ -66,6 +68,12 @@ does the exchange up front, to check the credential at start.
 
 Calls block, so they work well on virtual threads. Interrupting the thread stops the call. An agent is thread-safe;
 share one.
+
+### Approvals
+
+When a person must approve a call first, it fails with `error()` `approval_required`, and the exception's `approvalId()`
+and `approvalUrl()` say which approval and where to give it. `agent.approvalStatus(id, Duration.ofSeconds(50))` waits up
+to 50 seconds for the decision. Once it is `ApprovalStatus.APPROVED`, make the same call again.
 
 ### KMS
 
@@ -120,7 +128,7 @@ or a private root certificate, pass your own `java.net.http.HttpClient`; one tha
 
 ## Secrets
 
-Credentials, AWS secret keys and KMS plaintexts appear in no exception message and no `toString()`. Values the SDK
+Credentials, AWS secret keys, Google Cloud tokens and KMS plaintexts appear in no exception message and no `toString()`. Values the SDK
 hands back as `SecretString` print and serialize as `[REDACTED]`; `reveal()` gives the value. Management models that
 carry a credential, such as `AgentToken`, leave it out of `toString()`, but writing one as JSON includes it, because
 that is how it is sent. The SDK logs nothing.
@@ -137,5 +145,9 @@ python3 tools/generate.py --check   # what CI runs: fail if it is stale
 ```
 
 The generated code is `ManagementOperations.java` and the `model` package. The generator supports exactly the OpenAPI
-constructs the spec uses and stops with an error on anything new. `spec/` and `fixtures/` are copies shared by all
-Locksmith SDKs: do not edit them here.
+constructs the spec uses and stops with an error on anything new.
+
+The API descriptions in `spec/` come from the `locksmith` repository. `python3 spec/sync.py --ref <commit>` updates them
+to one of its commits, then generate again; CI fails when they differ from the commit in `spec/SOURCE`. The
+scenarios in `fixtures/` are this repository's own copy of the ones every Locksmith SDK runs, so make a change to them
+in the other SDKs too. CI also fails on a file over 1,000 lines that is not generated (`scripts/check-file-length.sh`).

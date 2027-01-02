@@ -18,6 +18,7 @@ import org.jspecify.annotations.Nullable;
  * @param guardrail A deny that wins over every other rule. A deny that is not one is an exception like any other: a more specific allow carves tools out of it.
  * @param id <code>id</code>
  * @param reason <code>reason</code>
+ * @param requestId The access request that gave it. Such a rule is read last: it opens what no other rule and no default decided, for its agent or user alone.
  * @param riskMax <code>risk_max</code>
  * @param serverId <code>server_id</code>
  * @param subjectId The person, group, project or agent; <code>null</code> for the kinds that name none.
@@ -34,6 +35,7 @@ public record McpRule(
         @JsonProperty("guardrail") boolean guardrail,
         @JsonProperty("id") String id,
         @JsonProperty("reason") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String reason,
+        @JsonProperty("request_id") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String requestId,
         @JsonProperty("risk_max") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable RuleRisk riskMax,
         @JsonProperty("server_id") String serverId,
         @JsonProperty("subject_id") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String subjectId,

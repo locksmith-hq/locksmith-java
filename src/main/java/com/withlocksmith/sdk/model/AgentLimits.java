@@ -11,11 +11,19 @@ import org.jspecify.annotations.Nullable;
 /**
  * A limits document.
  *
+ * @param cloud <code>cloud</code>
+ * @param databases <code>databases</code>
+ * @param git <code>git</code>
+ * @param mcp <code>mcp</code>
  * @param rules <code>rules</code>
- * @param v Always 1.
+ * @param v 2, or 1 for a document of rules alone (no other version is taken): with any rule set, version 1 refuses Git, databases, cloud credentials and MCP servers.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record AgentLimits(
+        @JsonProperty("cloud") @Nullable LimitEffect cloud,
+        @JsonProperty("databases") @Nullable LimitEffect databases,
+        @JsonProperty("git") @Nullable LimitGit git,
+        @JsonProperty("mcp") @Nullable LimitMcp mcp,
         @JsonProperty("rules") List<LimitRule> rules,
         @JsonProperty("v") int v) {
     /** Starts a new one; set the required properties before {@link Builder#build()}. */
@@ -25,10 +33,38 @@ public record AgentLimits(
 
     /** Builds a {@link AgentLimits}. */
     public static final class Builder {
+        private @Nullable LimitEffect cloud;
+        private @Nullable LimitEffect databases;
+        private @Nullable LimitGit git;
+        private @Nullable LimitMcp mcp;
         private @Nullable List<LimitRule> rules;
         private @Nullable Integer v;
 
         private Builder() {}
+
+        /** Sets <code>cloud</code>. */
+        public Builder cloud(@Nullable LimitEffect cloud) {
+            this.cloud = cloud;
+            return this;
+        }
+
+        /** Sets <code>databases</code>. */
+        public Builder databases(@Nullable LimitEffect databases) {
+            this.databases = databases;
+            return this;
+        }
+
+        /** Sets <code>git</code>. */
+        public Builder git(@Nullable LimitGit git) {
+            this.git = git;
+            return this;
+        }
+
+        /** Sets <code>mcp</code>. */
+        public Builder mcp(@Nullable LimitMcp mcp) {
+            this.mcp = mcp;
+            return this;
+        }
 
         /** Sets <code>rules</code> (required). */
         public Builder rules(List<LimitRule> rules) {
@@ -45,6 +81,10 @@ public record AgentLimits(
         /** The finished value. */
         public AgentLimits build() {
             return new AgentLimits(
+                    cloud,
+                    databases,
+                    git,
+                    mcp,
                     Objects.requireNonNull(rules, "rules"),
                     Objects.requireNonNull(v, "v"));
         }

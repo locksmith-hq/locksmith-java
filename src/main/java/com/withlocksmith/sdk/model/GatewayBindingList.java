@@ -5,13 +5,16 @@ package com.withlocksmith.sdk.model;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The API's <code>GatewayBindingList</code>.
  *
  * @param items <code>items</code>
+ * @param next The <code>cursor</code> of the next page; absent on the last one.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GatewayBindingList(
-        @JsonProperty("items") List<GatewayBinding> items) {
+        @JsonProperty("items") List<GatewayBinding> items,
+        @JsonProperty("next") @Nullable String next) {
 }

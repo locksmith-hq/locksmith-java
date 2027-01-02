@@ -432,6 +432,14 @@ class ClientTest {
                 List.of(
                         assertThrows(LocksmithException.class, () -> kms.decrypt("kms_a", one)),
                         assertThrows(LocksmithException.class, () -> kms.verify("kms_a", one, one)),
+                        assertThrows(
+                                LocksmithException.class,
+                                () -> agent().approvalStatus("apv_a", Duration.ZERO)),
+                        assertThrows(
+                                LocksmithException.class,
+                                () ->
+                                        agent().gcpCredentials(
+                                                        GcpCredentialsRequest.forSecret("sec_a"))),
                         assertThrows(LocksmithException.class, agent()::listGrants))) {
             assertFalse(trace(error).contains("CANARY"));
         }
@@ -447,6 +455,9 @@ class ClientTest {
             assertThrows(IllegalArgumentException.class, () -> kms.sign(id, new byte[] {1}));
             assertThrows(
                     IllegalArgumentException.class, () -> management().build().deleteAgent(id));
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> agent().approvalStatus(id, Duration.ZERO));
         }
     }
 
@@ -467,6 +478,26 @@ class ClientTest {
         var network = assertThrows(LocksmithException.class, () -> gone.getAgent("agt_a"));
         assertFalse(network.isTimeout());
         assertInstanceOf(IOException.class, network.getCause());
+    }
+
+    @Test
+    void theWaitForAnApprovalIsAddedToTheTimeout() {
+        respond =
+                request -> {
+                    Thread.sleep(300);
+                    return ok("{\"status\":\"waiting\"}");
+                };
+        var hurried =
+                builder().gatewayUrl(url).agentToken("tok").timeout(Duration.ofMillis(50)).build();
+        assertEquals(
+                ApprovalStatus.WAITING, hurried.approvalStatus("apv_a", Duration.ofSeconds(5)));
+        var timeout =
+                assertThrows(
+                        LocksmithException.class,
+                        () -> hurried.approvalStatus("apv_a", Duration.ZERO));
+        assertTrue(timeout.isTimeout());
+        assertEquals(1, calls("/v1/approvals/apv_a?wait=5"));
+        assertEquals(1, calls("/v1/approvals/apv_a"));
     }
 
     @Test

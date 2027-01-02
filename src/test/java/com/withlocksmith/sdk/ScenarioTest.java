@@ -72,10 +72,12 @@ class ScenarioTest {
         switch (scenario) {
             case "agent-relay" -> agentRelay();
             case "agent-token-refresh" -> agentTokenRefresh();
+            case "approval-required" -> approvalRequired();
             case "aws-credentials" -> awsCredentials();
             case "bad-request-reason" -> badRequestReason();
             case "enrollment-refused" -> enrollmentRefused();
             case "gateway-unauthenticated" -> gatewayUnauthenticated();
+            case "gcp-credentials" -> gcpCredentials();
             case "kms-encrypt" -> kmsEncrypt();
             case "kms-sign" -> kmsSign();
             case "management-org-header" -> managementOrgHeader();
@@ -152,6 +154,32 @@ class ScenarioTest {
         // ... and the next one exchanges again first.
         assertTrue(seen(agent.listGrants()).grants().isEmpty());
         seen(agent);
+    }
+
+    private void approvalRequired() throws IOException {
+        var agent = agent();
+        var request =
+                RelayRequest.builder(SECRET_ID, 3, "GET", "https://api.openai.com/v1/models")
+                        .build();
+        var error = fails(() -> agent.relay(request));
+        assertEquals("approval_required", error.error());
+        assertEquals("A person must approve this call first.", error.detail());
+        assertEquals("https://locksmith.example.com/approvals/apv_orders", error.approvalUrl());
+        // Asks for the most the gateway allows, 50 seconds.
+        assertEquals(
+                ApprovalStatus.APPROVED,
+                agent.approvalStatus(error.approvalId(), Duration.ofMinutes(1)));
+        assertEquals("{\"data\":[]}", agent.relay(request).text());
+    }
+
+    private void gcpCredentials() throws IOException {
+        var request =
+                GcpCredentialsRequest.forSecret(SECRET_ID).withDuration(Duration.ofMinutes(15));
+        var credentials = seen(agent().gcpCredentials(seen(request)));
+        assertEquals(canary.get("gcp_token"), seen(credentials.accessToken()).reveal());
+        assertEquals(
+                "deploy@example-project.iam.gserviceaccount.com", credentials.serviceAccount());
+        assertEquals(Instant.parse("2099-01-01T00:15:00Z"), credentials.expiresAt());
     }
 
     private void awsCredentials() throws IOException {

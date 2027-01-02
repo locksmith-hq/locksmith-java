@@ -9,16 +9,20 @@ import org.jspecify.annotations.Nullable;
 /**
  * How a sign-in went. Never a token.
  *
+ * @param accountId Once done, for a sign-in to a saved MCP server (provider <code>mcp</code>): the caller's account there.
  * @param credentialRef Once done: the token set, for the connection's sign-in field (<code>&#123;"credential_ref": ...&#125;</code>).
  * @param id <code>id</code>
+ * @param installUrl Once done, for an MCP server signed in to with Locksmith's own app: where the caller chooses what the app may reach, such as a GitHub App's repositories.
  * @param provider <code>provider</code>
  * @param reason Why it failed: <code>denied</code> (turned down at the provider), <code>expired</code>, <code>exchange</code> (the provider did not give a token), <code>seal</code>, <code>store</code>...
  * @param status <code>pending</code>, <code>done</code> or <code>failed</code>.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record OAuthFlow(
+        @JsonProperty("account_id") @Nullable String accountId,
         @JsonProperty("credential_ref") @Nullable String credentialRef,
         @JsonProperty("id") String id,
+        @JsonProperty("install_url") @Nullable String installUrl,
         @JsonProperty("provider") String provider,
         @JsonProperty("reason") @Nullable String reason,
         @JsonProperty("status") String status) {

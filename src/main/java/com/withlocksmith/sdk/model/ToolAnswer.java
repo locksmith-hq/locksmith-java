@@ -10,6 +10,7 @@ import org.jspecify.annotations.Nullable;
  * The API's <code>ToolAnswer</code>.
  *
  * @param decision <code>decision</code>
+ * @param heldForChange The tool changed since its review and the server holds this agent's calls for it (<code>when_tool_changes</code>): without that the answer would be another.
  * @param name <code>name</code>
  * @param reason Why: <code>default</code> when the server's default access decided an allowed or approved tool; for a hidden tool, <code>server_off</code>, <code>no_rule</code> (no exception covers it and the default hides it) or <code>denied</code>.
  * @param ruleId The rule that decided; <code>null</code> when none did.
@@ -17,6 +18,7 @@ import org.jspecify.annotations.Nullable;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ToolAnswer(
         @JsonProperty("decision") McpToolDecision decision,
+        @JsonProperty("held_for_change") boolean heldForChange,
         @JsonProperty("name") String name,
         @JsonProperty("reason") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String reason,
         @JsonProperty("rule_id") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String ruleId) {

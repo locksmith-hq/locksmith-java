@@ -26,6 +26,9 @@ public record Source(@JsonValue String value) {
     /** <code>billing</code> */
     public static final Source BILLING = new Source("billing");
 
+    /** <code>linked</code> */
+    public static final Source LINKED = new Source("linked");
+
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public Source {
         Objects.requireNonNull(value);

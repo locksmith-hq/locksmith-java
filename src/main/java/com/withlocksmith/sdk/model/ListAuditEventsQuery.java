@@ -9,14 +9,14 @@ import org.jspecify.annotations.Nullable;
 /**
  * The optional parameters of <code>listAuditEvents</code>.
  *
- * @param actor Actors, comma-separated: <code>agent:&lt;id&gt;</code>, <code>user:&lt;id&gt;</code> or <code>service:&lt;code&gt;</code>.
- * @param actorType Kinds of actor, comma-separated: <code>agent</code>, <code>user</code> or <code>service</code>.
+ * @param actor Actors, comma-separated: <code>agent:&lt;id&gt;</code>, <code>user:&lt;id&gt;</code>, <code>serviceaccount:&lt;id&gt;</code> or <code>service:&lt;code&gt;</code>.
+ * @param actorType Kinds of actor, comma-separated: <code>agent</code>, <code>user</code>, <code>serviceaccount</code> or <code>service</code>.
  * @param category Areas of the console, comma-separated: <code>secrets</code> (secret values and versions, and who may read them), <code>gateway</code> (agents, sessions, grants, bindings and every call the gateway made) or <code>workspace</code> (sign-ins, users, groups, roles and workspace settings). Every code is in exactly one area; a code no area names is in <code>workspace</code>.
  * @param cursor Opaque cursor: the <code>next</code> value of the previous page.
  * @param environment Environment ids, comma-separated: only events about their secrets, like <code>project</code>.
  * @param from RFC 3339; events at or after it.
  * @param kind Event codes, comma-separated. <code>relay.*</code> matches every code that starts with <code>relay.</code>.
- * @param limit Page size, 1 to 100 (default 50).
+ * @param limit Page size, 1 to 1000 (default 50).
  * @param project Project ids, comma-separated: only events about their secrets (the secret is the target or is named in the attributes).
  * @param q Text to find, case-insensitive, in the code, actor, target or attributes, or in the name of the agent or secret, or the email of the member, that the event is about. At most 100 characters.
  * @param result Results, comma-separated: <code>ok</code>, <code>pending</code>, or <code>failed</code> (any other outcome).

@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
  * @param agentId Only one agent's.
  * @param cursor Opaque cursor: the <code>next</code> value of the previous page.
  * @param limit Page size, 1 to 100 (default 50).
- * @param state Only approvals in this state (<code>open</code>, <code>approved</code>, <code>denied</code>, <code>expired</code>, <code>withdrawn</code>).
+ * @param state Only approvals in this state (<code>open</code>, <code>approved</code>, <code>denied</code>, <code>expired</code>).
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ListAgentApprovalsQuery(

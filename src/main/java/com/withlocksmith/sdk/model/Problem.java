@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The JSON body of an error response.
  *
+ * @param changeId With <code>approval-required</code>: the change that waits (<code>chg_...</code>).
  * @param detail <code>detail</code>
  * @param status <code>status</code>
  * @param title <code>title</code>
@@ -16,6 +17,7 @@ import org.jspecify.annotations.Nullable;
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Problem(
+        @JsonProperty("change_id") @Nullable String changeId,
         @JsonProperty("detail") @Nullable String detail,
         @JsonProperty("status") int status,
         @JsonProperty("title") String title,

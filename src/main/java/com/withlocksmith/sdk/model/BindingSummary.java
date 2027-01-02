@@ -14,18 +14,18 @@ import org.jspecify.annotations.Nullable;
  * @param database <code>pg</code>: the bound database.
  * @param defaultDecision <code>default_decision</code>
  * @param header <code>http</code>: the header the secret is injected into (never its value or template).
- * @param host <code>pg</code>, <code>git</code>: the upstream host.
+ * @param host <code>pg</code>, <code>git</code>, <code>ssh</code>: the upstream host.
  * @param kind <code>kind</code>
  * @param maxDurationSecs <code>aws</code>: the longest vended session, in seconds.
- * @param name Display name: the database name (<code>pg</code>), the origin or host (<code>http</code>, <code>git</code>), the role (<code>aws</code>).
+ * @param name Display name: the database name (<code>pg</code>), the origin or host (<code>http</code>, <code>git</code>), the role (<code>aws</code>), the identity provider (<code>gcp</code>), the user and server (<code>ssh</code>).
  * @param origin <code>http</code>: the exact upstream origin.
- * @param port <code>pg</code>: the upstream port.
+ * @param port <code>pg</code>, <code>ssh</code>: the upstream port.
  * @param region <code>aws</code>: the region.
  * @param repo <code>git</code>: <code>owner</code> or <code>owner/repo</code>.
- * @param role <code>aws</code>: the role ARN.
+ * @param role <code>aws</code>: the role ARN; <code>gcp</code>: the service account.
  * @param tls <code>tls</code>
  * @param tools <code>mcp</code>: the per-tool rules, in name order. Refused on every other kind.
- * @param user <code>pg</code>: the bound database user.
+ * @param user <code>pg</code>: the bound database user; <code>ssh</code>: the user on the server.
  * @param vend <code>aws</code>: whether short-lived credentials may be vended.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)

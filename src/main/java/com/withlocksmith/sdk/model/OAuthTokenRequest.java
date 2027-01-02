@@ -11,10 +11,11 @@ import org.jspecify.annotations.Nullable;
  * The token request, sent as a form (RFC 6749) or as JSON (the gateway's proxy).
  *
  * @param assertion The workload authorization grant (<code>typ: oauth-wag+jwt</code>), for the JWT bearer grant. Sensitive: left out of toString.
- * @param clientId <code>client_id</code>
+ * @param clientId With <code>client_credentials</code>: the agent's id (<code>agt_...</code>), here or in HTTP Basic.
+ * @param clientSecret With <code>client_credentials</code>: the agent's enrollment secret, here or in HTTP Basic. Sensitive: left out of toString.
  * @param code Sensitive: left out of toString.
  * @param codeVerifier Sensitive: left out of toString.
- * @param grantType <code>authorization_code</code>, <code>refresh_token</code> or <code>urn:ietf:params:oauth:grant-type:jwt-bearer</code> (a workload authorization grant).
+ * @param grantType <code>authorization_code</code>, <code>refresh_token</code>, <code>client_credentials</code> or <code>urn:ietf:params:oauth:grant-type:jwt-bearer</code> (a workload authorization grant).
  * @param redirectUri <code>redirect_uri</code>
  * @param refreshToken Sensitive: left out of toString.
  * @param resource RFC 8707: the gateway's MCP URL, required with the JWT bearer grant.
@@ -24,6 +25,7 @@ import org.jspecify.annotations.Nullable;
 public record OAuthTokenRequest(
         @JsonProperty("assertion") @Nullable String assertion,
         @JsonProperty("client_id") @Nullable String clientId,
+        @JsonProperty("client_secret") @Nullable String clientSecret,
         @JsonProperty("code") @Nullable String code,
         @JsonProperty("code_verifier") @Nullable String codeVerifier,
         @JsonProperty("grant_type") String grantType,
@@ -36,6 +38,7 @@ public record OAuthTokenRequest(
     public String toString() {
         return "OAuthTokenRequest[" + "assertion=[REDACTED]"
                 + ", " + "clientId=" + clientId
+                + ", " + "clientSecret=[REDACTED]"
                 + ", " + "code=[REDACTED]"
                 + ", " + "codeVerifier=[REDACTED]"
                 + ", " + "grantType=" + grantType
@@ -54,6 +57,7 @@ public record OAuthTokenRequest(
     public static final class Builder {
         private @Nullable String assertion;
         private @Nullable String clientId;
+        private @Nullable String clientSecret;
         private @Nullable String code;
         private @Nullable String codeVerifier;
         private @Nullable String grantType;
@@ -73,6 +77,12 @@ public record OAuthTokenRequest(
         /** Sets <code>clientId</code>. */
         public Builder clientId(@Nullable String clientId) {
             this.clientId = clientId;
+            return this;
+        }
+
+        /** Sets <code>clientSecret</code>. */
+        public Builder clientSecret(@Nullable String clientSecret) {
+            this.clientSecret = clientSecret;
             return this;
         }
 
@@ -123,6 +133,7 @@ public record OAuthTokenRequest(
             return new OAuthTokenRequest(
                     assertion,
                     clientId,
+                    clientSecret,
                     code,
                     codeVerifier,
                     Objects.requireNonNull(grantType, "grantType"),

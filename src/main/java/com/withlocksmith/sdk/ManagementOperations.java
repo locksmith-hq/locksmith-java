@@ -73,7 +73,8 @@ public abstract class ManagementOperations {
         return json(new Call("GET", "/v1/access-grants")
                 .query("project_id", query == null ? null : query.projectId())
                 .query("user_id", query == null ? null : query.userId())
-                .query("secret_id", query == null ? null : query.secretId()), new TypeReference<>() {});
+                .query("secret_id", query == null ? null : query.secretId())
+                .query("cursor", query == null ? null : query.cursor()), new TypeReference<>() {});
     }
 
     /**
@@ -104,6 +105,94 @@ public abstract class ManagementOperations {
      */
     public void removeAccessGrant(String grantId) {
         none(new Call("DELETE", "/v1/access-grants/" + Call.segment(grantId)));
+    }
+
+    /**
+     * <code>GET /v1/access-requests</code>: List requests for access
+     */
+    public Page<AccessRequest> listAccessRequests() {
+        return listAccessRequests(null);
+    }
+
+    /**
+     * <code>GET /v1/access-requests</code>: List requests for access
+     *
+     * @param query the optional parameters
+     */
+    public Page<AccessRequest> listAccessRequests(@Nullable ListAccessRequestsQuery query) {
+        return json(new Call("GET", "/v1/access-requests")
+                .query("for", query == null ? null : query.forValue())
+                .query("waiting", query == null ? null : query.waiting())
+                .query("limit", query == null ? null : query.limit())
+                .query("cursor", query == null ? null : query.cursor()), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/access-requests</code>: Ask for access to secrets, a whole environment or an MCP server, for a while
+     *
+     * @param body the request
+     */
+    public AccessRequest createAccessRequest(NewAccessRequest body) {
+        return json(new Call("POST", "/v1/access-requests")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/access-requests/&#123;request_id&#125;</code>: One request for access
+     *
+     * @param requestId Request id
+     */
+    public AccessRequest getAccessRequest(String requestId) {
+        return json(new Call("GET", "/v1/access-requests/" + Call.segment(requestId)), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/access-requests/&#123;request_id&#125;/decision</code>: Approve or deny a request for access
+     *
+     * @param requestId Request id
+     * @param body the request
+     */
+    public AccessRequest decideAccessRequest(String requestId, AccessAnswer body) {
+        return json(new Call("POST", "/v1/access-requests/" + Call.segment(requestId) + "/decision")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/access-requests/&#123;request_id&#125;/end</code>: End the access a request gave, before its time
+     *
+     * @param requestId Request id
+     */
+    public AccessRequest endAccessRequest(String requestId) {
+        return json(new Call("POST", "/v1/access-requests/" + Call.segment(requestId) + "/end"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/access-requests/&#123;request_id&#125;/extend</code>: Ask for more time
+     *
+     * @param requestId Request id
+     * @param body the request
+     */
+    public AccessRequest extendAccessRequest(String requestId, MoreTime body) {
+        return json(new Call("POST", "/v1/access-requests/" + Call.segment(requestId) + "/extend")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/access-requests/&#123;request_id&#125;/send</code>: Send your agent's request to whoever may give the access
+     *
+     * @param requestId Request id
+     */
+    public AccessRequest sendAccessRequest(String requestId) {
+        return json(new Call("POST", "/v1/access-requests/" + Call.segment(requestId) + "/send"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/access-requests/&#123;request_id&#125;/withdraw</code>: Take back a request that waits
+     *
+     * @param requestId Request id
+     */
+    public AccessRequest withdrawAccessRequest(String requestId) {
+        return json(new Call("POST", "/v1/access-requests/" + Call.segment(requestId) + "/withdraw"), new TypeReference<>() {});
     }
 
     /**
@@ -200,10 +289,37 @@ public abstract class ManagementOperations {
     }
 
     /**
+     * <code>GET /v1/agent-grants</code>: List the grants of every agent (including expired ones)
+     */
+    public Page<AgentGrant> listAllAgentGrants() {
+        return listAllAgentGrants(null);
+    }
+
+    /**
+     * <code>GET /v1/agent-grants</code>: List the grants of every agent (including expired ones)
+     *
+     * @param query the optional parameters
+     */
+    public Page<AgentGrant> listAllAgentGrants(@Nullable ListAllAgentGrantsQuery query) {
+        return json(new Call("GET", "/v1/agent-grants")
+                .query("cursor", query == null ? null : query.cursor()), new TypeReference<>() {});
+    }
+
+    /**
      * <code>GET /v1/agent-profiles</code>: What is known about each agent
      */
     public AgentProfileList listAgentProfiles() {
-        return json(new Call("GET", "/v1/agent-profiles"), new TypeReference<>() {});
+        return listAgentProfiles(null);
+    }
+
+    /**
+     * <code>GET /v1/agent-profiles</code>: What is known about each agent
+     *
+     * @param query the optional parameters
+     */
+    public AgentProfileList listAgentProfiles(@Nullable ListAgentProfilesQuery query) {
+        return json(new Call("GET", "/v1/agent-profiles")
+                .query("cursor", query == null ? null : query.cursor()), new TypeReference<>() {});
     }
 
     /**
@@ -236,7 +352,17 @@ public abstract class ManagementOperations {
      * <code>GET /v1/agent-sessions</code>: List agent sessions
      */
     public AgentSessionList listAgentSessions() {
-        return json(new Call("GET", "/v1/agent-sessions"), new TypeReference<>() {});
+        return listAgentSessions(null);
+    }
+
+    /**
+     * <code>GET /v1/agent-sessions</code>: List agent sessions
+     *
+     * @param query the optional parameters
+     */
+    public AgentSessionList listAgentSessions(@Nullable ListAgentSessionsQuery query) {
+        return json(new Call("GET", "/v1/agent-sessions")
+                .query("conversation", query == null ? null : query.conversation()), new TypeReference<>() {});
     }
 
     /**
@@ -430,6 +556,90 @@ public abstract class ManagementOperations {
     }
 
     /**
+     * <code>GET /v1/api-keys</code>: List API keys
+     */
+    public Page<ApiKey> listApiKeys() {
+        return listApiKeys(null);
+    }
+
+    /**
+     * <code>GET /v1/api-keys</code>: List API keys
+     *
+     * @param query the optional parameters
+     */
+    public Page<ApiKey> listApiKeys(@Nullable ListApiKeysQuery query) {
+        return json(new Call("GET", "/v1/api-keys")
+                .query("all", query == null ? null : query.all())
+                .query("limit", query == null ? null : query.limit())
+                .query("cursor", query == null ? null : query.cursor()), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/api-keys</code>: Create an API key
+     *
+     * @param body the request
+     */
+    public CreatedApiKey createApiKey(NewApiKey body) {
+        return json(new Call("POST", "/v1/api-keys")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/api-keys/current</code>: Get the API key in use
+     */
+    public ApiKey getCurrentApiKey() {
+        return json(new Call("GET", "/v1/api-keys/current"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/api-keys/revoke</code>: Revoke an API key you found
+     *
+     * @param body the request
+     */
+    public void revokeFoundApiKey(FoundApiKey body) {
+        none(new Call("POST", "/v1/api-keys/revoke")
+                .json(body)
+                .anonymous());
+    }
+
+    /**
+     * <code>GET /v1/api-keys/settings</code>: Get the rules for users' API keys
+     */
+    public ApiKeySettings getApiKeySettings() {
+        return json(new Call("GET", "/v1/api-keys/settings"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>PUT /v1/api-keys/settings</code>: Set the rules for users' API keys
+     *
+     * @param body the request
+     */
+    public ApiKeySettings setApiKeySettings(NewApiKeySettings body) {
+        return json(new Call("PUT", "/v1/api-keys/settings")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>DELETE /v1/api-keys/&#123;api_key_id&#125;</code>: Revoke an API key
+     *
+     * @param apiKeyId API key id
+     */
+    public void revokeApiKey(String apiKeyId) {
+        none(new Call("DELETE", "/v1/api-keys/" + Call.segment(apiKeyId)));
+    }
+
+    /**
+     * <code>POST /v1/api-keys/&#123;api_key_id&#125;/replace</code>: Replace an API key
+     *
+     * @param apiKeyId API key id
+     * @param body the request
+     */
+    public CreatedApiKey replaceApiKey(String apiKeyId, ReplaceApiKey body) {
+        return json(new Call("POST", "/v1/api-keys/" + Call.segment(apiKeyId) + "/replace")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
      * <code>GET /v1/audit/events</code>: List audit events, newest first
      */
     public AuditEventPage listAuditEvents() {
@@ -492,7 +702,14 @@ public abstract class ManagementOperations {
     }
 
     /**
-     * <code>POST /v1/connections</code>: Connect the workspace or one project to another system (those who manage the project; for every project, owners and admins)
+     * <code>GET /v1/connections</code>: Every connection of the workspace, with a project or without (owners and admins)
+     */
+    public ConnectionList listWorkspaceConnections() {
+        return json(new Call("GET", "/v1/connections"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/connections</code>: Connect the workspace or one project to another system (those who manage the project; with no project or for every project, owners and admins)
      *
      * @param body the request
      */
@@ -531,13 +748,25 @@ public abstract class ManagementOperations {
     }
 
     /**
-     * <code>GET /v1/connections/&#123;connection_id&#125;/options/&#123;field&#125;</code>: List what a sync's target field may name, through the connection (those who manage the project)
+     * <code>GET /v1/connections/&#123;connection_id&#125;/options/&#123;field&#125;</code>: List what a sync's target field or a service account's trust may name, through the connection (those who manage the project)
      *
      * @param connectionId Connection id
-     * @param field A scope field the provider lists in <code>options</code>
+     * @param field A scope field the provider lists in <code>options</code>. For GitHub also <code>repository_id</code> (each repository by its number) and <code>environment</code> (those of <code>repository</code>)
      */
     public ChoiceList connectionOptions(String connectionId, String field) {
-        return json(new Call("GET", "/v1/connections/" + Call.segment(connectionId) + "/options/" + Call.segment(field)), new TypeReference<>() {});
+        return connectionOptions(connectionId, field, null);
+    }
+
+    /**
+     * <code>GET /v1/connections/&#123;connection_id&#125;/options/&#123;field&#125;</code>: List what a sync's target field or a service account's trust may name, through the connection (those who manage the project)
+     *
+     * @param connectionId Connection id
+     * @param field A scope field the provider lists in <code>options</code>. For GitHub also <code>repository_id</code> (each repository by its number) and <code>environment</code> (those of <code>repository</code>)
+     * @param query the optional parameters
+     */
+    public ChoiceList connectionOptions(String connectionId, String field, @Nullable ConnectionOptionsQuery query) {
+        return json(new Call("GET", "/v1/connections/" + Call.segment(connectionId) + "/options/" + Call.segment(field))
+                .query("repository", query == null ? null : query.repository()), new TypeReference<>() {});
     }
 
     /**
@@ -559,6 +788,23 @@ public abstract class ManagementOperations {
     }
 
     /**
+     * <code>GET /v1/environments</code>: List the environments of every project the caller may open
+     */
+    public Page<Environment> listAllEnvironments() {
+        return listAllEnvironments(null);
+    }
+
+    /**
+     * <code>GET /v1/environments</code>: List the environments of every project the caller may open
+     *
+     * @param query the optional parameters
+     */
+    public Page<Environment> listAllEnvironments(@Nullable ListAllEnvironmentsQuery query) {
+        return json(new Call("GET", "/v1/environments")
+                .query("cursor", query == null ? null : query.cursor()), new TypeReference<>() {});
+    }
+
+    /**
      * <code>GET /v1/flags</code>: Release toggles, evaluated
      */
     public FlagsResponse listFlags() {
@@ -569,7 +815,17 @@ public abstract class ManagementOperations {
      * <code>GET /v1/gateway-bindings</code>: List the org's gateway bindings
      */
     public GatewayBindingList listGatewayBindings() {
-        return json(new Call("GET", "/v1/gateway-bindings"), new TypeReference<>() {});
+        return listGatewayBindings(null);
+    }
+
+    /**
+     * <code>GET /v1/gateway-bindings</code>: List the org's gateway bindings
+     *
+     * @param query the optional parameters
+     */
+    public GatewayBindingList listGatewayBindings(@Nullable ListGatewayBindingsQuery query) {
+        return json(new Call("GET", "/v1/gateway-bindings")
+                .query("cursor", query == null ? null : query.cursor()), new TypeReference<>() {});
     }
 
     /**
@@ -603,6 +859,15 @@ public abstract class ManagementOperations {
     }
 
     /**
+     * <code>POST /v1/gateway-bindings/&#123;binding_id&#125;/test</code>: Test a database's saved user
+     *
+     * @param bindingId Binding id
+     */
+    public DatabaseAccount testGatewayBinding(String bindingId) {
+        return json(new Call("POST", "/v1/gateway-bindings/" + Call.segment(bindingId) + "/test"), new TypeReference<>() {});
+    }
+
+    /**
      * <code>POST /v1/grants</code>: Give users and agents keys, whole environments or whole projects, in one call
      *
      * @param body the request
@@ -624,6 +889,23 @@ public abstract class ManagementOperations {
      */
     public AwsRoleSetup getIntegrationAwsRole() {
         return json(new Call("GET", "/v1/integrations/aws-role"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/integrations/credentials</code>: Store the token of a connection with no project, sealed in the browser to the workspace's seal key (owners and admins)
+     *
+     * @param body the request
+     */
+    public IntegrationCredential createWorkspaceIntegrationCredential(NewIntegrationCredential body) {
+        return json(new Call("POST", "/v1/integrations/credentials")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/integrations/gcp-service-account</code>: What a service account for a Google Cloud connection must be named, and whom it must trust
+     */
+    public GcpServiceAccountSetup getIntegrationGcpServiceAccount() {
+        return json(new Call("GET", "/v1/integrations/gcp-service-account"), new TypeReference<>() {});
     }
 
     /**
@@ -651,6 +933,16 @@ public abstract class ManagementOperations {
     }
 
     /**
+     * <code>POST /v1/integrations/oauth-flows</code>: Start signing in to another system with OAuth for a connection with no project (owners and admins)
+     *
+     * @param body the request
+     */
+    public OAuthFlowStarted startWorkspaceOauthFlow(NewOAuthFlow body) {
+        return json(new Call("POST", "/v1/integrations/oauth-flows")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
      * <code>GET /v1/integrations/oauth-flows/&#123;flow_id&#125;</code>: How a sign-in with OAuth went (the person who started it)
      *
      * @param flowId Flow id
@@ -664,6 +956,13 @@ public abstract class ManagementOperations {
      */
     public ProviderList listIntegrationProviders() {
         return json(new Call("GET", "/v1/integrations/providers"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/integrations/seal-key</code>: The workspace's seal key, for the sign-in of a connection with no project (owners and admins)
+     */
+    public SealKey getWorkspaceSealKey() {
+        return json(new Call("GET", "/v1/integrations/seal-key"), new TypeReference<>() {});
     }
 
     /**
@@ -846,6 +1145,53 @@ public abstract class ManagementOperations {
     }
 
     /**
+     * <code>GET /v1/kubernetes-clusters</code>: The Kubernetes clusters that pull a project's secrets (those who manage the project)
+     *
+     * @param projectId <code>project_id</code>
+     */
+    public KubernetesClusterList listKubernetesClusters(String projectId) {
+        return json(new Call("GET", "/v1/kubernetes-clusters")
+                .query("project_id", projectId), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/kubernetes-clusters</code>: Add a Kubernetes cluster that pulls an environment's secrets (those who manage the project)
+     *
+     * @param body the request
+     */
+    public KubernetesCluster createKubernetesCluster(NewKubernetesCluster body) {
+        return json(new Call("POST", "/v1/kubernetes-clusters")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/kubernetes-clusters/pull</code>: The secrets of a cluster's environment, sealed to its token (no sign-in; for the operator in the cluster)
+     *
+     * @param body the request
+     */
+    public PulledSecrets pullKubernetesSecrets(PullSecrets body) {
+        return json(new Call("POST", "/v1/kubernetes-clusters/pull")
+                .json(body)
+                .anonymous(), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>DELETE /v1/kubernetes-clusters/&#123;cluster_id&#125;</code>: Remove a Kubernetes cluster: its token stops working at once. What it already wrote stays in the cluster.
+     *
+     * @param clusterId Cluster id
+     */
+    public void removeKubernetesCluster(String clusterId) {
+        none(new Call("DELETE", "/v1/kubernetes-clusters/" + Call.segment(clusterId)));
+    }
+
+    /**
+     * <code>GET /v1/live/stream</code>: Hear about changes as they happen
+     */
+    public byte[] openLiveStream() {
+        return bytes(new Call("GET", "/v1/live/stream"), "text/event-stream");
+    }
+
+    /**
      * <code>GET /v1/mcp-access/agents/&#123;agent_id&#125;</code>: What an agent gets on every MCP server
      *
      * @param agentId Agent id
@@ -894,7 +1240,8 @@ public abstract class ManagementOperations {
     public McpRegistryList listMcpRegistry(@Nullable ListMcpRegistryQuery query) {
         return json(new Call("GET", "/v1/mcp-registry")
                 .query("search", query == null ? null : query.search())
-                .query("limit", query == null ? null : query.limit()), new TypeReference<>() {});
+                .query("limit", query == null ? null : query.limit())
+                .query("cursor", query == null ? null : query.cursor()), new TypeReference<>() {});
     }
 
     /**
@@ -929,6 +1276,16 @@ public abstract class ManagementOperations {
      */
     public McpServer createMcpServer(NewMcpServer body) {
         return json(new Call("POST", "/v1/mcp-servers")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/mcp-servers/oauth-flows</code>: Start signing in with OAuth to an MCP server being connected (owners and admins)
+     *
+     * @param body the request
+     */
+    public OAuthFlowStarted startMcpServerOauthFlow(NewMcpSignIn body) {
+        return json(new Call("POST", "/v1/mcp-servers/oauth-flows")
                 .json(body), new TypeReference<>() {});
     }
 
@@ -980,6 +1337,60 @@ public abstract class ManagementOperations {
     public AccessPreview previewMcpAccess(String serverId, AccessPreviewRequest body) {
         return json(new Call("POST", "/v1/mcp-servers/" + Call.segment(serverId) + "/access-preview")
                 .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/mcp-servers/&#123;server_id&#125;/accounts</code>: Your accounts at an MCP server, and which of your agents use them
+     *
+     * @param serverId Server id
+     */
+    public McpAccountList listMcpAccounts(String serverId) {
+        return json(new Call("GET", "/v1/mcp-servers/" + Call.segment(serverId) + "/accounts"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/mcp-servers/&#123;server_id&#125;/accounts/oauth-flows</code>: Start signing in to an MCP server with an account of yours
+     *
+     * @param serverId Server id
+     * @param body the request
+     */
+    public OAuthFlowStarted startMcpAccountOauthFlow(String serverId, NewMcpAccountSignIn body) {
+        return json(new Call("POST", "/v1/mcp-servers/" + Call.segment(serverId) + "/accounts/oauth-flows")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>PATCH /v1/mcp-servers/&#123;server_id&#125;/accounts/&#123;account_id&#125;</code>: Rename an account of yours at an MCP server, or make it your default
+     *
+     * @param serverId Server id
+     * @param accountId Account id
+     * @param body the request
+     */
+    public McpAccount updateMcpAccount(String serverId, String accountId, McpAccountPatch body) {
+        return json(new Call("PATCH", "/v1/mcp-servers/" + Call.segment(serverId) + "/accounts/" + Call.segment(accountId))
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>DELETE /v1/mcp-servers/&#123;server_id&#125;/accounts/&#123;account_id&#125;</code>: Disconnect an account of yours from an MCP server
+     *
+     * @param serverId Server id
+     * @param accountId Account id
+     */
+    public void deleteMcpAccount(String serverId, String accountId) {
+        none(new Call("DELETE", "/v1/mcp-servers/" + Call.segment(serverId) + "/accounts/" + Call.segment(accountId)));
+    }
+
+    /**
+     * <code>PUT /v1/mcp-servers/&#123;server_id&#125;/agents/&#123;agent_id&#125;/account</code>: Pick which of your accounts one of your agents uses at an MCP server
+     *
+     * @param serverId Server id
+     * @param agentId An agent the caller connected
+     * @param body the request
+     */
+    public void setMcpAgentAccount(String serverId, String agentId, McpAccountChoice body) {
+        none(new Call("PUT", "/v1/mcp-servers/" + Call.segment(serverId) + "/agents/" + Call.segment(agentId) + "/account")
+                .json(body));
     }
 
     /**
@@ -1187,6 +1598,40 @@ public abstract class ManagementOperations {
     }
 
     /**
+     * <code>POST /v1/me/agent-tokens</code>: Get a token for an agent on the user's computer, from the user's own sign-in
+     *
+     * @param body the request
+     */
+    public MyAgentToken createMyAgentToken(NewMyAgentToken body) {
+        return json(new Call("POST", "/v1/me/agent-tokens")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/me/authenticator</code>: Start setting up an authenticator app
+     */
+    public AuthenticatorSetup startMyAuthenticator() {
+        return json(new Call("POST", "/v1/me/authenticator"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>DELETE /v1/me/authenticator</code>: Remove the authenticator app
+     */
+    public SignInCode deleteMyAuthenticator() {
+        return json(new Call("DELETE", "/v1/me/authenticator"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/me/authenticator/confirm</code>: Turn on an authenticator app with its first code
+     *
+     * @param body the request
+     */
+    public RecoveryCodes confirmMyAuthenticator(FirstCode body) {
+        return json(new Call("POST", "/v1/me/authenticator/confirm")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
      * <code>PUT /v1/me/avatar</code>: Set the signed-in user's picture
      *
      * @param body the request
@@ -1201,6 +1646,60 @@ public abstract class ManagementOperations {
      */
     public Me deleteMyAvatar() {
         return json(new Call("DELETE", "/v1/me/avatar"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/me/deleted-orgs</code>: List the deleted orgs you can restore
+     */
+    public DeletedOrgList listDeletedOrgs() {
+        return json(new Call("GET", "/v1/me/deleted-orgs"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/me/deletion</code>: What deleting your account does, or when it is erased
+     */
+    public AccountDeletion getMyDeletion() {
+        return json(new Call("GET", "/v1/me/deletion"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/me/deletion</code>: Delete your account
+     *
+     * @param body the request
+     */
+    public DeletionScheduled deleteMyAccount(DeleteAccount body) {
+        return json(new Call("POST", "/v1/me/deletion")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>DELETE /v1/me/deletion</code>: Undo the deletion of your account
+     */
+    public void keepMyAccount() {
+        none(new Call("DELETE", "/v1/me/deletion"));
+    }
+
+    /**
+     * <code>GET /v1/me/devices</code>: List the devices you signed in from
+     */
+    public DeviceList listMyDevices() {
+        return json(new Call("GET", "/v1/me/devices"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/me/devices/sign-out-others</code>: Sign out all your other devices
+     */
+    public void signOutMyOtherDevices() {
+        none(new Call("POST", "/v1/me/devices/sign-out-others"));
+    }
+
+    /**
+     * <code>DELETE /v1/me/devices/&#123;device_id&#125;</code>: Sign out one of your devices
+     *
+     * @param deviceId Public id of the device
+     */
+    public void deleteMyDevice(String deviceId) {
+        none(new Call("DELETE", "/v1/me/devices/" + Call.segment(deviceId)));
     }
 
     /**
@@ -1252,7 +1751,7 @@ public abstract class ManagementOperations {
     }
 
     /**
-     * <code>POST /v1/me/sign-in-code/verify</code>: Enter the code sent by email
+     * <code>POST /v1/me/sign-in-code/verify</code>: Enter the code
      *
      * @param body the request
      */
@@ -1435,7 +1934,7 @@ public abstract class ManagementOperations {
     }
 
     /**
-     * <code>POST /v1/oauth/token</code>: Exchange a code, a refresh token or a workload authorization grant for an agent token
+     * <code>POST /v1/oauth/token</code>: Exchange a code, a refresh token, client credentials or a workload authorization grant for an agent token
      *
      * @param body the request
      */
@@ -1478,6 +1977,23 @@ public abstract class ManagementOperations {
      */
     public Org getCurrentOrg() {
         return json(new Call("GET", "/v1/orgs/current"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/orgs/current/agent-hooks</code>: Whether the workspace keeps agent hooks on
+     */
+    public AgentHooks getAgentHooks() {
+        return json(new Call("GET", "/v1/orgs/current/agent-hooks"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>PUT /v1/orgs/current/agent-hooks</code>: Keep agent hooks on for every member, or leave it to each of them
+     *
+     * @param body the request
+     */
+    public AgentHooks setAgentHooks(AgentHooks body) {
+        return json(new Call("PUT", "/v1/orgs/current/agent-hooks")
+                .json(body), new TypeReference<>() {});
     }
 
     /**
@@ -1715,6 +2231,13 @@ public abstract class ManagementOperations {
     }
 
     /**
+     * <code>GET /v1/orgs/current/permissions</code>: What the caller may do in the bound workspace
+     */
+    public CallerPermissions getMyPermissions() {
+        return json(new Call("GET", "/v1/orgs/current/permissions"), new TypeReference<>() {});
+    }
+
+    /**
      * <code>GET /v1/orgs/current/project-roles</code>: The caller's project roles
      */
     public ProjectRoles getProjectRoles() {
@@ -1765,6 +2288,15 @@ public abstract class ManagementOperations {
      */
     public void deleteOrg(String orgId) {
         none(new Call("DELETE", "/v1/orgs/" + Call.segment(orgId)));
+    }
+
+    /**
+     * <code>POST /v1/orgs/&#123;org_id&#125;/restore</code>: Restore an org you deleted
+     *
+     * @param orgId Org public id. It must be the org the request is bound to.
+     */
+    public void restoreOrg(String orgId) {
+        none(new Call("POST", "/v1/orgs/" + Call.segment(orgId) + "/restore"));
     }
 
     /**
@@ -1974,7 +2506,18 @@ public abstract class ManagementOperations {
      * @param projectId Project id
      */
     public void deleteProject(String projectId) {
-        none(new Call("DELETE", "/v1/projects/" + Call.segment(projectId)));
+        deleteProject(projectId, null);
+    }
+
+    /**
+     * <code>DELETE /v1/projects/&#123;project_id&#125;</code>: Delete a project
+     *
+     * @param projectId Project id
+     * @param query the optional parameters
+     */
+    public void deleteProject(String projectId, @Nullable DeleteProjectQuery query) {
+        none(new Call("DELETE", "/v1/projects/" + Call.segment(projectId))
+                .query("delete_secrets", query == null ? null : query.deleteSecrets()));
     }
 
     /**
@@ -1986,6 +2529,15 @@ public abstract class ManagementOperations {
     public Project setProjectAvatar(String projectId, NewProjectAvatar body) {
         return json(new Call("PUT", "/v1/projects/" + Call.segment(projectId) + "/avatar")
                 .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/projects/&#123;project_id&#125;/comparison</code>: Which differences between a project's environments are on purpose
+     *
+     * @param projectId Project id
+     */
+    public Comparison getEnvironmentComparison(String projectId) {
+        return json(new Call("GET", "/v1/projects/" + Call.segment(projectId) + "/comparison"), new TypeReference<>() {});
     }
 
     /**
@@ -2058,18 +2610,30 @@ public abstract class ManagementOperations {
      * @param environmentId Environment id
      */
     public void deleteEnvironment(String projectId, String environmentId) {
-        none(new Call("DELETE", "/v1/projects/" + Call.segment(projectId) + "/environments/" + Call.segment(environmentId)));
+        deleteEnvironment(projectId, environmentId, null);
     }
 
     /**
-     * <code>POST /v1/projects/&#123;project_id&#125;/environments/&#123;environment_id&#125;/integration-credentials</code>: Store a connection's token, sealed in the browser (those who manage the project)
+     * <code>DELETE /v1/projects/&#123;project_id&#125;/environments/&#123;environment_id&#125;</code>: Delete an environment
      *
      * @param projectId Project id
-     * @param environmentId The environment whose seal key sealed it
+     * @param environmentId Environment id
+     * @param query the optional parameters
+     */
+    public void deleteEnvironment(String projectId, String environmentId, @Nullable DeleteEnvironmentQuery query) {
+        none(new Call("DELETE", "/v1/projects/" + Call.segment(projectId) + "/environments/" + Call.segment(environmentId))
+                .query("delete_secrets", query == null ? null : query.deleteSecrets()));
+    }
+
+    /**
+     * <code>PATCH /v1/projects/&#123;project_id&#125;/environments/&#123;environment_id&#125;/comparison</code>: Say which differences of an environment are on purpose
+     *
+     * @param projectId Project id
+     * @param environmentId Environment id
      * @param body the request
      */
-    public IntegrationCredential createIntegrationCredential(String projectId, String environmentId, NewIntegrationCredential body) {
-        return json(new Call("POST", "/v1/projects/" + Call.segment(projectId) + "/environments/" + Call.segment(environmentId) + "/integration-credentials")
+    public EnvironmentComparison updateEnvironmentComparison(String projectId, String environmentId, ComparisonPatch body) {
+        return json(new Call("PATCH", "/v1/projects/" + Call.segment(projectId) + "/environments/" + Call.segment(environmentId) + "/comparison")
                 .json(body), new TypeReference<>() {});
     }
 
@@ -2166,6 +2730,54 @@ public abstract class ManagementOperations {
     }
 
     /**
+     * <code>GET /v1/projects/&#123;project_id&#125;/environments/&#123;environment_id&#125;/secrets/&#123;secret_id&#125;/aws-role</code>: What the AWS role behind a cloud role must trust, and the template that makes it
+     *
+     * @param projectId Project id
+     * @param environmentId Environment id
+     * @param secretId Secret id
+     */
+    public AwsRoleSetup getSecretAwsRole(String projectId, String environmentId, String secretId) {
+        return json(new Call("GET", "/v1/projects/" + Call.segment(projectId) + "/environments/" + Call.segment(environmentId) + "/secrets/" + Call.segment(secretId) + "/aws-role"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/projects/&#123;project_id&#125;/environments/&#123;environment_id&#125;/secrets/&#123;secret_id&#125;/aws-role/test</code>: Test the AWS role behind a cloud role: the gateway assumes it once and saves nothing
+     *
+     * @param projectId Project id
+     * @param environmentId Environment id
+     * @param secretId Secret id
+     * @param body the request
+     */
+    public AwsRoleTested testSecretAwsRole(String projectId, String environmentId, String secretId, AwsRoleTest body) {
+        return json(new Call("POST", "/v1/projects/" + Call.segment(projectId) + "/environments/" + Call.segment(environmentId) + "/secrets/" + Call.segment(secretId) + "/aws-role/test")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/projects/&#123;project_id&#125;/environments/&#123;environment_id&#125;/secrets/&#123;secret_id&#125;/gcp-access</code>: What a Google Cloud project must trust to let agents in with a cloud role
+     *
+     * @param projectId Project id
+     * @param environmentId Environment id
+     * @param secretId Secret id
+     */
+    public GcpAccessSetup getSecretGcpAccess(String projectId, String environmentId, String secretId) {
+        return json(new Call("GET", "/v1/projects/" + Call.segment(projectId) + "/environments/" + Call.segment(environmentId) + "/secrets/" + Call.segment(secretId) + "/gcp-access"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/projects/&#123;project_id&#125;/environments/&#123;environment_id&#125;/secrets/&#123;secret_id&#125;/gcp-access/test</code>: Test the Google Cloud access behind a cloud role: the gateway signs in once and saves nothing
+     *
+     * @param projectId Project id
+     * @param environmentId Environment id
+     * @param secretId Secret id
+     * @param body the request
+     */
+    public GcpAccessTested testSecretGcpAccess(String projectId, String environmentId, String secretId, GcpAccessTest body) {
+        return json(new Call("POST", "/v1/projects/" + Call.segment(projectId) + "/environments/" + Call.segment(environmentId) + "/secrets/" + Call.segment(secretId) + "/gcp-access/test")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
      * <code>PUT /v1/projects/&#123;project_id&#125;/environments/&#123;environment_id&#125;/secrets/&#123;secret_id&#125;/restricted</code>: Restrict a secret, or open it to the project again (workspace owners and admins, project admins)
      *
      * @param projectId Project id
@@ -2239,6 +2851,38 @@ public abstract class ManagementOperations {
     }
 
     /**
+     * <code>GET /v1/projects/&#123;project_id&#125;/environments/&#123;environment_id&#125;/secrets/&#123;secret_id&#125;/writes/&#123;client_ref&#125;</code>: What became of a write the client named (never the value)
+     *
+     * @param projectId Project id
+     * @param environmentId Environment id
+     * @param secretId Secret id
+     * @param clientRef The <code>client_ref</code> the write was sent with
+     */
+    public SecretWrite getSecretWrite(String projectId, String environmentId, String secretId, String clientRef) {
+        return json(new Call("GET", "/v1/projects/" + Call.segment(projectId) + "/environments/" + Call.segment(environmentId) + "/secrets/" + Call.segment(secretId) + "/writes/" + Call.segment(clientRef)), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/projects/&#123;project_id&#125;/integration-credentials</code>: Store the token of a project's connection, sealed in the browser to the workspace's seal key (those who manage the project)
+     *
+     * @param projectId Project id
+     * @param body the request
+     */
+    public IntegrationCredential createIntegrationCredential(String projectId, NewIntegrationCredential body) {
+        return json(new Call("POST", "/v1/projects/" + Call.segment(projectId) + "/integration-credentials")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/projects/&#123;project_id&#125;/integration-seal-key</code>: The workspace's seal key, for the sign-in of a project's connection (those who manage the project)
+     *
+     * @param projectId Project id
+     */
+    public SealKey getProjectIntegrationSealKey(String projectId) {
+        return json(new Call("GET", "/v1/projects/" + Call.segment(projectId) + "/integration-seal-key"), new TypeReference<>() {});
+    }
+
+    /**
      * <code>GET /v1/projects/&#123;project_id&#125;/kms/keys</code>: A project's keys (the project's viewers)
      *
      * @param projectId Project id
@@ -2298,6 +2942,349 @@ public abstract class ManagementOperations {
     }
 
     /**
+     * <code>GET /v1/scan/findings</code>: The keys scans found, newest first
+     */
+    public Page<ScanFinding> listScanFindings() {
+        return listScanFindings(null);
+    }
+
+    /**
+     * <code>GET /v1/scan/findings</code>: The keys scans found, newest first
+     *
+     * @param query the optional parameters
+     */
+    public Page<ScanFinding> listScanFindings(@Nullable ListScanFindingsQuery query) {
+        return json(new Call("GET", "/v1/scan/findings")
+                .query("state", query == null ? null : query.state())
+                .query("source_id", query == null ? null : query.sourceId())
+                .query("confidence", query == null ? null : query.confidence())
+                .query("search", query == null ? null : query.search())
+                .query("limit", query == null ? null : query.limit())
+                .query("cursor", query == null ? null : query.cursor()), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/scan/findings/&#123;finding_id&#125;</code>: One finding
+     *
+     * @param findingId Finding id
+     */
+    public ScanFinding getScanFinding(String findingId) {
+        return json(new Call("GET", "/v1/scan/findings/" + Call.segment(findingId)), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>PATCH /v1/scan/findings/&#123;finding_id&#125;</code>: Close a finding, or open it again
+     *
+     * @param findingId Finding id
+     * @param body the request
+     */
+    public ScanFinding decideScanFinding(String findingId, FindingDecision body) {
+        return json(new Call("PATCH", "/v1/scan/findings/" + Call.segment(findingId))
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/scan/jobs</code>: Start a scan in CI: what to scan with
+     *
+     * @param body the request
+     */
+    public ScanJob createScanJob(ScanJobRequest body) {
+        return json(new Call("POST", "/v1/scan/jobs")
+                .json(body)
+                .anonymous(), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/scan/reports</code>: Report what a scan in CI found
+     *
+     * @param body the request
+     */
+    public ScanReported createScanReport(ScanReport body) {
+        return json(new Call("POST", "/v1/scan/reports")
+                .json(body)
+                .anonymous(), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/scan/settings</code>: What scans leave out
+     */
+    public ScanSettings getScanSettings() {
+        return json(new Call("GET", "/v1/scan/settings"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>PUT /v1/scan/settings</code>: Choose what scans leave out
+     *
+     * @param body the request
+     */
+    public ScanSettings setScanSettings(ScanSettings body) {
+        return json(new Call("PUT", "/v1/scan/settings")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/scan/sources</code>: The repositories that are scanned for secrets
+     */
+    public ScanSourceList listScanSources() {
+        return json(new Call("GET", "/v1/scan/sources"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/scan/sources</code>: Add a GitHub repository to scan
+     *
+     * @param body the request
+     */
+    public ScanSource createScanSource(NewScanSource body) {
+        return json(new Call("POST", "/v1/scan/sources")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>DELETE /v1/scan/sources/&#123;source_id&#125;</code>: Stop scanning a repository
+     *
+     * @param sourceId Source id
+     */
+    public void deleteScanSource(String sourceId) {
+        none(new Call("DELETE", "/v1/scan/sources/" + Call.segment(sourceId)));
+    }
+
+    /**
+     * <code>GET /v1/secrets</code>: List the secrets of every environment the caller may open
+     */
+    public Page<Secret> listAllSecrets() {
+        return listAllSecrets(null);
+    }
+
+    /**
+     * <code>GET /v1/secrets</code>: List the secrets of every environment the caller may open
+     *
+     * @param query the optional parameters
+     */
+    public Page<Secret> listAllSecrets(@Nullable ListAllSecretsQuery query) {
+        return json(new Call("GET", "/v1/secrets")
+                .query("cursor", query == null ? null : query.cursor()), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/service-account-reads</code>: The values a service account may read, sealed to its job's key
+     *
+     * @param body the request
+     */
+    public ServiceAccountSecrets readServiceAccountSecrets(ServiceAccountRead body) {
+        return json(new Call("POST", "/v1/service-account-reads")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/service-account-tokens</code>: Sign in as a service account with a CI platform's identity token
+     *
+     * @param body the request
+     */
+    public ServiceAccountToken createServiceAccountToken(ServiceAccountTokenRequest body) {
+        return json(new Call("POST", "/v1/service-account-tokens")
+                .json(body)
+                .anonymous(), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/service-account-tokens/api-key</code>: Sign in as a service account with its API key, to read secrets
+     *
+     * @param body the request
+     */
+    public ServiceAccountToken createServiceAccountTokenFromKey(ServiceAccountKeyTokenRequest body) {
+        return json(new Call("POST", "/v1/service-account-tokens/api-key")
+                .json(body)
+                .anonymous(), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/service-accounts</code>: List service accounts
+     */
+    public Page<ServiceAccount> listServiceAccounts() {
+        return listServiceAccounts(null);
+    }
+
+    /**
+     * <code>GET /v1/service-accounts</code>: List service accounts
+     *
+     * @param query the optional parameters
+     */
+    public Page<ServiceAccount> listServiceAccounts(@Nullable ListServiceAccountsQuery query) {
+        return json(new Call("GET", "/v1/service-accounts")
+                .query("limit", query == null ? null : query.limit())
+                .query("cursor", query == null ? null : query.cursor()), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/service-accounts</code>: Create a service account
+     *
+     * @param body the request
+     */
+    public ServiceAccount createServiceAccount(ServiceAccountName body) {
+        return json(new Call("POST", "/v1/service-accounts")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/service-accounts/&#123;service_account_id&#125;</code>: Get a service account
+     *
+     * @param serviceAccountId Service account id
+     */
+    public ServiceAccount getServiceAccount(String serviceAccountId) {
+        return json(new Call("GET", "/v1/service-accounts/" + Call.segment(serviceAccountId)), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>PATCH /v1/service-accounts/&#123;service_account_id&#125;</code>: Rename a service account
+     *
+     * @param serviceAccountId Service account id
+     * @param body the request
+     */
+    public ServiceAccount renameServiceAccount(String serviceAccountId, ServiceAccountName body) {
+        return json(new Call("PATCH", "/v1/service-accounts/" + Call.segment(serviceAccountId))
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>DELETE /v1/service-accounts/&#123;service_account_id&#125;</code>: Delete a service account, with its ways to sign in and its access
+     *
+     * @param serviceAccountId Service account id
+     */
+    public void deleteServiceAccount(String serviceAccountId) {
+        none(new Call("DELETE", "/v1/service-accounts/" + Call.segment(serviceAccountId)));
+    }
+
+    /**
+     * <code>GET /v1/service-accounts/&#123;service_account_id&#125;/access</code>: Get what a service account may do
+     *
+     * @param serviceAccountId Service account id
+     */
+    public ServiceAccountAccess getServiceAccountAccess(String serviceAccountId) {
+        return json(new Call("GET", "/v1/service-accounts/" + Call.segment(serviceAccountId) + "/access"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>PUT /v1/service-accounts/&#123;service_account_id&#125;/access</code>: Set what a service account may do
+     *
+     * @param serviceAccountId Service account id
+     * @param body the request
+     */
+    public ServiceAccountAccess setServiceAccountAccess(String serviceAccountId, ServiceAccountAccess body) {
+        return json(new Call("PUT", "/v1/service-accounts/" + Call.segment(serviceAccountId) + "/access")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/service-accounts/&#123;service_account_id&#125;/api-keys</code>: List a service account's API keys
+     *
+     * @param serviceAccountId Service account id
+     */
+    public Page<ApiKey> listServiceAccountApiKeys(String serviceAccountId) {
+        return listServiceAccountApiKeys(serviceAccountId, null);
+    }
+
+    /**
+     * <code>GET /v1/service-accounts/&#123;service_account_id&#125;/api-keys</code>: List a service account's API keys
+     *
+     * @param serviceAccountId Service account id
+     * @param query the optional parameters
+     */
+    public Page<ApiKey> listServiceAccountApiKeys(String serviceAccountId, @Nullable ListServiceAccountApiKeysQuery query) {
+        return json(new Call("GET", "/v1/service-accounts/" + Call.segment(serviceAccountId) + "/api-keys")
+                .query("limit", query == null ? null : query.limit())
+                .query("cursor", query == null ? null : query.cursor()), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/service-accounts/&#123;service_account_id&#125;/api-keys</code>: Create an API key for a service account
+     *
+     * @param serviceAccountId Service account id
+     * @param body the request
+     */
+    public CreatedApiKey createServiceAccountApiKey(String serviceAccountId, NewServiceAccountApiKey body) {
+        return json(new Call("POST", "/v1/service-accounts/" + Call.segment(serviceAccountId) + "/api-keys")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/service-accounts/&#123;service_account_id&#125;/grants</code>: What a service account may read, on the projects the caller manages (expired grants included)
+     *
+     * @param serviceAccountId Service account id
+     */
+    public ServiceAccountGrants listServiceAccountGrants(String serviceAccountId) {
+        return json(new Call("GET", "/v1/service-accounts/" + Call.segment(serviceAccountId) + "/grants"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/service-accounts/&#123;service_account_id&#125;/grants</code>: Let a service account read one secret or a whole environment (workspace owners and admins, project admins)
+     *
+     * @param serviceAccountId Service account id
+     * @param body the request
+     */
+    public ServiceAccountGrant giveServiceAccountGrant(String serviceAccountId, NewServiceAccountGrant body) {
+        return json(new Call("POST", "/v1/service-accounts/" + Call.segment(serviceAccountId) + "/grants")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>DELETE /v1/service-accounts/&#123;service_account_id&#125;/grants/&#123;grant_id&#125;</code>: Stop a service account reading a secret or an environment (workspace owners and admins, project admins)
+     *
+     * @param serviceAccountId Service account id
+     * @param grantId Grant id
+     */
+    public void removeServiceAccountGrant(String serviceAccountId, String grantId) {
+        none(new Call("DELETE", "/v1/service-accounts/" + Call.segment(serviceAccountId) + "/grants/" + Call.segment(grantId)));
+    }
+
+    /**
+     * <code>PUT /v1/service-accounts/&#123;service_account_id&#125;/pause</code>: Pause a service account: it can neither sign in nor use a token it has
+     *
+     * @param serviceAccountId Service account id
+     */
+    public ServiceAccount pauseServiceAccount(String serviceAccountId) {
+        return json(new Call("PUT", "/v1/service-accounts/" + Call.segment(serviceAccountId) + "/pause"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>DELETE /v1/service-accounts/&#123;service_account_id&#125;/pause</code>: Let a paused service account work again
+     *
+     * @param serviceAccountId Service account id
+     */
+    public ServiceAccount resumeServiceAccount(String serviceAccountId) {
+        return json(new Call("DELETE", "/v1/service-accounts/" + Call.segment(serviceAccountId) + "/pause"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/service-accounts/&#123;service_account_id&#125;/trusts</code>: List who may sign in as a service account
+     *
+     * @param serviceAccountId Service account id
+     */
+    public ServiceAccountTrusts listServiceAccountTrusts(String serviceAccountId) {
+        return json(new Call("GET", "/v1/service-accounts/" + Call.segment(serviceAccountId) + "/trusts"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/service-accounts/&#123;service_account_id&#125;/trusts</code>: Let a CI job, run or workload sign in as a service account
+     *
+     * @param serviceAccountId Service account id
+     * @param body the request
+     */
+    public ServiceAccountTrust createServiceAccountTrust(String serviceAccountId, Trusted body) {
+        return json(new Call("POST", "/v1/service-accounts/" + Call.segment(serviceAccountId) + "/trusts")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>DELETE /v1/service-accounts/&#123;service_account_id&#125;/trusts/&#123;trust_id&#125;</code>: Stop a CI job, run or workload signing in as a service account
+     *
+     * @param serviceAccountId Service account id
+     * @param trustId Trust id
+     */
+    public void deleteServiceAccountTrust(String serviceAccountId, String trustId) {
+        none(new Call("DELETE", "/v1/service-accounts/" + Call.segment(serviceAccountId) + "/trusts/" + Call.segment(trustId)));
+    }
+
+    /**
      * <code>POST /v1/setup</code>: Become the owner of a new self-hosted install
      *
      * @param body the request
@@ -2333,6 +3320,17 @@ public abstract class ManagementOperations {
     public Share createShare(NewShare body) {
         return json(new Call("POST", "/v1/shares")
                 .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/shares/check</code>: Whether a share link still opens, without counting a view (no sign-in)
+     *
+     * @param body the request
+     */
+    public void checkShare(OpenShare body) {
+        none(new Call("POST", "/v1/shares/check")
+                .json(body)
+                .anonymous());
     }
 
     /**
@@ -2471,5 +3469,53 @@ public abstract class ManagementOperations {
         return json(new Call("POST", "/v1/workload-tokens")
                 .json(body)
                 .anonymous(), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/workspace-exports</code>: Ask to export the value of every secret
+     *
+     * @param body the request
+     */
+    public WorkspaceExport startWorkspaceExport(NewWorkspaceExport body) {
+        return json(new Call("POST", "/v1/workspace-exports")
+                .json(body), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>GET /v1/workspace-exports/&#123;export_id&#125;</code>: Where an export of the workspace stands
+     *
+     * @param exportId Export id
+     */
+    public WorkspaceExport getWorkspaceExport(String exportId) {
+        return json(new Call("GET", "/v1/workspace-exports/" + Call.segment(exportId)), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/workspace-exports/&#123;export_id&#125;/approve</code>: Approve your export of the workspace
+     *
+     * @param exportId Export id
+     */
+    public WorkspaceExport approveWorkspaceExport(String exportId) {
+        return json(new Call("POST", "/v1/workspace-exports/" + Call.segment(exportId) + "/approve"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/workspace-exports/&#123;export_id&#125;/deny</code>: Deny your export of the workspace
+     *
+     * @param exportId Export id
+     */
+    public WorkspaceExport denyWorkspaceExport(String exportId) {
+        return json(new Call("POST", "/v1/workspace-exports/" + Call.segment(exportId) + "/deny"), new TypeReference<>() {});
+    }
+
+    /**
+     * <code>POST /v1/workspace-exports/&#123;export_id&#125;/read</code>: The values of an approved export, sealed to its key
+     *
+     * @param exportId Export id
+     * @param body the request
+     */
+    public WorkspaceExportPage readWorkspaceExport(String exportId, ReadWorkspaceExport body) {
+        return json(new Call("POST", "/v1/workspace-exports/" + Call.segment(exportId) + "/read")
+                .json(body), new TypeReference<>() {});
     }
 }

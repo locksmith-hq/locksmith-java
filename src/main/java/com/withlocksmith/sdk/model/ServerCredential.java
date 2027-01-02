@@ -11,14 +11,16 @@ import org.jspecify.annotations.Nullable;
  * How the gateway signs in to a server.
  *
  * @param auth <code>auth</code>
+ * @param flowId Required for <code>oauth</code>: the caller's finished sign-in to this address (<code>POST /v1/mcp-servers/oauth-flows</code>). It becomes their own account there.
  * @param header Defaults to the catalog entry's, or <code>Authorization</code>.
  * @param secretId Required for <code>secret_header</code>; a secret that no gateway binding and no other server uses.
- * @param secretVersion Defaults to 1.
+ * @param secretVersion Leave out to always use the secret's newest version.
  * @param template Defaults to the catalog entry's, or <code>Bearer &#123;secret&#125;</code>.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ServerCredential(
         @JsonProperty("auth") ServerAuth auth,
+        @JsonProperty("flow_id") @Nullable String flowId,
         @JsonProperty("header") @Nullable String header,
         @JsonProperty("secret_id") @Nullable String secretId,
         @JsonProperty("secret_version") @Nullable Integer secretVersion,
@@ -31,6 +33,7 @@ public record ServerCredential(
     /** Builds a {@link ServerCredential}. */
     public static final class Builder {
         private @Nullable ServerAuth auth;
+        private @Nullable String flowId;
         private @Nullable String header;
         private @Nullable String secretId;
         private @Nullable Integer secretVersion;
@@ -41,6 +44,12 @@ public record ServerCredential(
         /** Sets <code>auth</code> (required). */
         public Builder auth(ServerAuth auth) {
             this.auth = auth;
+            return this;
+        }
+
+        /** Sets <code>flowId</code>. */
+        public Builder flowId(@Nullable String flowId) {
+            this.flowId = flowId;
             return this;
         }
 
@@ -72,6 +81,7 @@ public record ServerCredential(
         public ServerCredential build() {
             return new ServerCredential(
                     Objects.requireNonNull(auth, "auth"),
+                    flowId,
                     header,
                     secretId,
                     secretVersion,

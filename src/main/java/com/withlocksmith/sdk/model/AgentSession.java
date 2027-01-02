@@ -9,15 +9,15 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One agent session: one connection, from the sign-in or token that opened it through every refresh. Live, or ended
- * in the last day.
+ * One agent session: one conversation of the agent, however often it signed in or started again. Live, or ended in the
+ * last day.
  *
  * @param agentId <code>agent_id</code>
  * @param agentName <code>agent_name</code>
+ * @param blocked It is live, but its agent (or its person's agents) is blocked for now: the gateway refuses it until the block ends.
  * @param calls Calls the gateway counted in this session.
- * @param credentialKind How the agent proved who it is for this connection: <code>secret</code>, <code>oauth</code>, <code>workload</code>, <code>platform</code> or <code>public_key</code>. <code>null</code> for a session the gateway saw before its token was recorded.
- * @param endedAt When it was revoked, or when its token expired; <code>null</code> while live.
- * @param expiresAt When the session's newest token expires; a refresh moves it on.
+ * @param conversation The agent's own id of the conversation, the same as in its recordings. <code>null</code> when the agent did not say it: then this is what it did with one token.
+ * @param endedAt When it was revoked, or last used when it is not live any more; <code>null</code> while live.
  * @param id The session's public id (<code>se_</code> and 14 characters).
  * @param ip The caller's address on the last call. <code>null</code> unless the reader is a workspace owner or admin.
  * @param lastSeenAt <code>last_seen_at</code>
@@ -30,10 +30,10 @@ import org.jspecify.annotations.Nullable;
 public record AgentSession(
         @JsonProperty("agent_id") String agentId,
         @JsonProperty("agent_name") String agentName,
+        @JsonProperty("blocked") boolean blocked,
         @JsonProperty("calls") long calls,
-        @JsonProperty("credential_kind") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String credentialKind,
+        @JsonProperty("conversation") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String conversation,
         @JsonProperty("ended_at") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Instant endedAt,
-        @JsonProperty("expires_at") Instant expiresAt,
         @JsonProperty("id") String id,
         @JsonProperty("ip") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String ip,
         @JsonProperty("last_seen_at") Instant lastSeenAt,

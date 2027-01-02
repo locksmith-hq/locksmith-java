@@ -9,12 +9,14 @@ import org.jspecify.annotations.Nullable;
 /**
  * The optional parameters of <code>listAccessGrants</code>.
  *
+ * @param cursor Opaque cursor: the <code>next</code> value of the previous page.
  * @param projectId Only grants in this project.
  * @param secretId Only grants on this secret, or on its whole environment.
  * @param userId Only grants to this member (not through a group), by user public id.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ListAccessGrantsQuery(
+        @JsonProperty("cursor") @Nullable String cursor,
         @JsonProperty("project_id") @Nullable String projectId,
         @JsonProperty("secret_id") @Nullable String secretId,
         @JsonProperty("user_id") @Nullable String userId) {
@@ -25,11 +27,18 @@ public record ListAccessGrantsQuery(
 
     /** Builds a {@link ListAccessGrantsQuery}. */
     public static final class Builder {
+        private @Nullable String cursor;
         private @Nullable String projectId;
         private @Nullable String secretId;
         private @Nullable String userId;
 
         private Builder() {}
+
+        /** Sets <code>cursor</code>. */
+        public Builder cursor(@Nullable String cursor) {
+            this.cursor = cursor;
+            return this;
+        }
 
         /** Sets <code>projectId</code>. */
         public Builder projectId(@Nullable String projectId) {
@@ -52,6 +61,7 @@ public record ListAccessGrantsQuery(
         /** The finished value. */
         public ListAccessGrantsQuery build() {
             return new ListAccessGrantsQuery(
+                    cursor,
                     projectId,
                     secretId,
                     userId);

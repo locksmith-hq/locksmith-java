@@ -2,6 +2,10 @@ package com.withlocksmith.sdk;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeoutException;
 import org.jspecify.annotations.Nullable;
 
@@ -13,6 +17,20 @@ import org.jspecify.annotations.Nullable;
 public final class LocksmithException extends RuntimeException {
     private static final long serialVersionUID = 1;
     private static final int MAX_FIELD_LENGTH = 500;
+    private static final Set<String> EXPLANATIONS = Set.of("error_description", "message");
+
+    /** What is read from an error's body, in order: the first explanation found is the detail. */
+    private static final List<String> FIELDS =
+            List.of(
+                    "title",
+                    "detail",
+                    "error_description",
+                    "message",
+                    "error",
+                    "reason",
+                    "request_id",
+                    "approval_id",
+                    "approval_url");
 
     private final int status;
     private final @Nullable String title;
@@ -20,31 +38,29 @@ public final class LocksmithException extends RuntimeException {
     private final @Nullable String error;
     private final @Nullable String reason;
     private final @Nullable String requestId;
+    private final @Nullable String approvalId;
+    private final @Nullable String approvalUrl;
 
     LocksmithException(String message, int status) {
-        this(message, status, null, null, null, null, null);
+        this(message, status, Map.of());
     }
 
     LocksmithException(String message, Throwable cause) {
-        this(message, 0, null, null, null, null, null);
+        this(message, 0);
         initCause(cause);
     }
 
-    private LocksmithException(
-            String message,
-            int status,
-            @Nullable String title,
-            @Nullable String detail,
-            @Nullable String error,
-            @Nullable String reason,
-            @Nullable String requestId) {
+    /** An error with the fields of the answer's body, by their names there. */
+    private LocksmithException(String message, int status, Map<String, String> fields) {
         super(message);
         this.status = status;
-        this.title = title;
-        this.detail = detail;
-        this.error = error;
-        this.reason = reason;
-        this.requestId = requestId;
+        this.title = fields.get("title");
+        this.detail = fields.get("detail");
+        this.error = fields.get("error");
+        this.reason = fields.get("reason");
+        this.requestId = fields.get("request_id");
+        this.approvalId = fields.get("approval_id");
+        this.approvalUrl = fields.get("approval_url");
     }
 
     /** The HTTP status, or 0 when there was no answer. */
@@ -86,6 +102,19 @@ public final class LocksmithException extends RuntimeException {
     }
 
     /**
+     * From the gateway, for {@code approval_required}: the approval a person must give first. Ask
+     * about it with {@link LocksmithAgent#approvalStatus}.
+     */
+    public @Nullable String approvalId() {
+        return approvalId;
+    }
+
+    /** From the gateway, for {@code approval_required}: the page where a person gives it. */
+    public @Nullable String approvalUrl() {
+        return approvalUrl;
+    }
+
+    /**
      * Reads an error answer. Only known fields are used, each is shortened, and the credential the
      * call carried is taken out in case the server echoes it.
      */
@@ -96,36 +125,29 @@ public final class LocksmithException extends RuntimeException {
         } catch (IOException e) {
             root = Json.MAPPER.missingNode(); // Not JSON: the status says it all.
         }
-        String title = field(root, "title", held);
-        String detail = field(root, "detail", held);
-        if (detail == null) {
-            detail = field(root, "error_description", held);
+        Map<String, String> fields = new HashMap<>();
+        for (String name : FIELDS) {
+            String text = field(root, name, held);
+            if (text != null) {
+                // An OAuth error and the gateway have their own names for the explanation.
+                fields.putIfAbsent(EXPLANATIONS.contains(name) ? "detail" : name, text);
+            }
         }
-        if (detail == null) {
-            detail = field(root, "message", held);
-        }
-        String error = field(root, "error", held);
-        String reason = field(root, "reason", held);
-        String requestId = field(root, "request_id", held);
 
         var message = new StringBuilder("Locksmith " + api + " returned HTTP " + status);
-        if (title != null) {
-            message.append(' ').append(title);
+        append(message, " ", fields.get("title"), "");
+        append(message, " (", fields.get("error"), ")");
+        append(message, ", reason ", fields.get("reason"), "");
+        append(message, ": ", fields.get("detail"), "");
+        append(message, " [request ", fields.get("request_id"), "]");
+        return new LocksmithException(message.toString(), status, fields);
+    }
+
+    private static void append(
+            StringBuilder message, String before, @Nullable String field, String after) {
+        if (field != null) {
+            message.append(before).append(field).append(after);
         }
-        if (error != null) {
-            message.append(" (").append(error).append(')');
-        }
-        if (reason != null) {
-            message.append(", reason ").append(reason);
-        }
-        if (detail != null) {
-            message.append(": ").append(detail);
-        }
-        if (requestId != null) {
-            message.append(" [request ").append(requestId).append(']');
-        }
-        return new LocksmithException(
-                message.toString(), status, title, detail, error, reason, requestId);
     }
 
     private static @Nullable String field(JsonNode root, String name, @Nullable String held) {

@@ -24,10 +24,12 @@ import org.jspecify.annotations.Nullable;
  * @param header <code>header</code>
  * @param icon A custom server's logo: a PNG, JPEG or WebP data URL. <code>null</code> for a catalog server, whose logo the console knows by <code>catalog_key</code>, and for a custom server without one.
  * @param id <code>id</code>
+ * @param lastUsedAt When an agent last called one of its tools or loaded one of its skills through the gateway, to the minute; <code>null</code> until the first use. Refused calls, tool lists and checks do not count.
+ * @param mySignIn <code>my_sign_in</code>
  * @param projectGrantMax <code>project_grant_max</code>
  * @param requireSecretGrant Moved from an old binding: an agent also needs a relay grant on the secret.
  * @param secretId The credential's secret. <code>null</code> with <code>secret_header</code> once the secret was deleted: the gateway then serves nothing until a person sets another.
- * @param secretVersion <code>secret_version</code>
+ * @param secretVersion The version always sent; <code>null</code> for the secret's newest one.
  * @param slug Unique in the org; the gateway serves the server at <code>/mcp/upstream/&#123;slug&#125;</code>.
  * @param status Whether the gateway can serve it now, from the last check and the server's settings.
  * @param stewardGroupId The group whose members run this server day to day (paid build).
@@ -35,6 +37,7 @@ import org.jspecify.annotations.Nullable;
  * @param updatedAt <code>updated_at</code>
  * @param url <code>url</code>
  * @param userInput What the server may ask the agent's user mid-call (MCP 2026-07-28 elicitation), passed on by Smith MCP.
+ * @param whenToolChanges What happens to agents' calls when one of the server's tools changes.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record McpServer(
@@ -52,6 +55,8 @@ public record McpServer(
         @JsonProperty("header") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String header,
         @JsonProperty("icon") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String icon,
         @JsonProperty("id") String id,
+        @JsonProperty("last_used_at") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Instant lastUsedAt,
+        @JsonProperty("my_sign_in") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable McpMySignIn mySignIn,
         @JsonProperty("project_grant_max") GrantMax projectGrantMax,
         @JsonProperty("require_secret_grant") boolean requireSecretGrant,
         @JsonProperty("secret_id") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String secretId,
@@ -62,5 +67,6 @@ public record McpServer(
         @JsonProperty("template") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String template,
         @JsonProperty("updated_at") Instant updatedAt,
         @JsonProperty("url") String url,
-        @JsonProperty("user_input") UserInput userInput) {
+        @JsonProperty("user_input") UserInput userInput,
+        @JsonProperty("when_tool_changes") McpChangePolicy whenToolChanges) {
 }

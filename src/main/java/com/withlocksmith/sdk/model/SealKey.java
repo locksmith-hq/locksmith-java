@@ -10,7 +10,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * (org, environment, key id, public key). Public data only: the wrapped private key is never
  * returned. The signature binds internal ids, which come as opaque <code>_ref</code> values (base64url of the 16 bytes).
  *
- * @param environmentId The environment's public id.
+ * @param environmentId The environment's public id; the workspace's for its own key (<code>/v1/integrations/seal-key</code>).
  * @param environmentRef <code>environment_ref</code>
  * @param keyRef <code>key_ref</code>
  * @param orgRef <code>org_ref</code>

@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Who acted: a person (their email), an agent (its name) or Locksmith itself.
+ * Who acted: a person (their email), an agent or a service account (its name) or Locksmith itself.
  *
  * @param id <code>id</code>
  * @param name <code>name</code>

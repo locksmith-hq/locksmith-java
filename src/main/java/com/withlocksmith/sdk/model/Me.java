@@ -18,6 +18,7 @@ import org.jspecify.annotations.Nullable;
  * @param email From the sign-in provider; read-only. Null when the issuer gave none.
  * @param emailVerified <code>email_verified</code>
  * @param issuer The issuer that vouched for the user (its URL).
+ * @param liveUpdates <code>live_updates</code>
  * @param login How the user signed in for this request's token.
  * @param maxCreatedWorkspaces The most workspaces the user may create (<code>LOCKSMITH_MAX_OWNED_WORKSPACES</code>); null when nothing limits it.
  * @param signInMethods Every way the user can sign in, oldest first: one per provider their verified email was seen with.
@@ -36,6 +37,7 @@ public record Me(
         @JsonProperty("email") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String email,
         @JsonProperty("email_verified") boolean emailVerified,
         @JsonProperty("issuer") String issuer,
+        @JsonProperty("live_updates") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable LiveUpdates liveUpdates,
         @JsonProperty("login") LoginMethod login,
         @JsonProperty("max_created_workspaces") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Integer maxCreatedWorkspaces,
         @JsonProperty("sign_in_methods") List<SignInWay> signInMethods,

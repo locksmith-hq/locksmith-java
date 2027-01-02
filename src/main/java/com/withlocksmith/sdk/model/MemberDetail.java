@@ -18,6 +18,7 @@ import org.jspecify.annotations.Nullable;
  * @param displayName The name the user chose on their settings page; null until they set one.
  * @param email <code>email</code>
  * @param groups The groups the member is in, by name. Read on every plan: a workspace without the <code>groups</code> feature lists the groups it kept (often none) but cannot change them.
+ * @param projectNames The projects they can open by a project role, a group or a grant, by name. Only in the list, for a caller who may view members, and only where members open the projects they were added to; owners and admins open every project.
  * @param projects The projects they can open, by name, as the API enforces it for them.
  * @param role <code>role</code>
  * @param userId The user's public id (<code>usr_</code> and 14 characters).
@@ -31,6 +32,7 @@ public record MemberDetail(
         @JsonProperty("display_name") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String displayName,
         @JsonProperty("email") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String email,
         @JsonProperty("groups") List<MemberGroup> groups,
+        @JsonProperty("project_names") @Nullable List<String> projectNames,
         @JsonProperty("projects") List<MemberProject> projects,
         @JsonProperty("role") OrgRole role,
         @JsonProperty("user_id") String userId) {

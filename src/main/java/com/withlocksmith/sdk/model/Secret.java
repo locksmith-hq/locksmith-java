@@ -10,6 +10,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The API's <code>Secret</code>.
  *
+ * @param cloudRole A cloud role: the gateway assumes a role in the customer's cloud account with its own identity, so there is no stored value and no versions, and <code>POST .../versions</code> answers <code>409</code>.
  * @param createdAt <code>created_at</code>
  * @param decoy A decoy planted by Security watch: every use is refused and raises an alert. Not one of the workspace's own secrets, so the console's counts leave it out. Only workspace owners and admins are told: to everyone else a decoy reads <code>false</code>, like any real secret, so nobody who can list secrets can step around it.
  * @param description <code>description</code>
@@ -26,6 +27,7 @@ import org.jspecify.annotations.Nullable;
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Secret(
+        @JsonProperty("cloud_role") boolean cloudRole,
         @JsonProperty("created_at") Instant createdAt,
         @JsonProperty("decoy") boolean decoy,
         @JsonProperty("description") String description,

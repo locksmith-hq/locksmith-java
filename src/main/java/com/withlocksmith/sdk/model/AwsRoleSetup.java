@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
  * How to make the role a connection signs in with.
  *
  * @param available Whether this install's gateway can assume a role: without a principal the role sign-in is not offered.
- * @param externalId The external id the role requires: this workspace's public id.
+ * @param externalId The external id the role requires: this workspace's public id, or a cloud role's own.
  * @param principal The AWS identity the role trusts (an IAM role or user ARN, or an account id).
  * @param template The CloudFormation template (YAML) that makes the role.
  * @param templateUrl The template's published URL, for the AWS console's quick-create page.

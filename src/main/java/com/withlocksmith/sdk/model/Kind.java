@@ -57,6 +57,15 @@ public record Kind(@JsonValue String value) {
     /** <code>audit_stream.failing</code> */
     public static final Kind AUDIT_STREAM_FAILING = new Kind("audit_stream.failing");
 
+    /** <code>notification_channel.failing</code> */
+    public static final Kind NOTIFICATION_CHANNEL_FAILING = new Kind("notification_channel.failing");
+
+    /** <code>scim.needs_attention</code> */
+    public static final Kind SCIM_NEEDS_ATTENTION = new Kind("scim.needs_attention");
+
+    /** <code>sso.needs_attention</code> */
+    public static final Kind SSO_NEEDS_ATTENTION = new Kind("sso.needs_attention");
+
     /** <code>agent.quarantined</code> */
     public static final Kind AGENT_QUARANTINED = new Kind("agent.quarantined");
 
@@ -84,6 +93,27 @@ public record Kind(@JsonValue String value) {
     /** <code>agent.approval_decided</code> */
     public static final Kind AGENT_APPROVAL_DECIDED = new Kind("agent.approval_decided");
 
+    /** <code>secret.change_requested</code> */
+    public static final Kind SECRET_CHANGE_REQUESTED = new Kind("secret.change_requested");
+
+    /** <code>secret.change_decided</code> */
+    public static final Kind SECRET_CHANGE_DECIDED = new Kind("secret.change_decided");
+
+    /** <code>secret.change_approval_given</code> */
+    public static final Kind SECRET_CHANGE_APPROVAL_GIVEN = new Kind("secret.change_approval_given");
+
+    /** <code>secret.change_bypassed</code> */
+    public static final Kind SECRET_CHANGE_BYPASSED = new Kind("secret.change_bypassed");
+
+    /** <code>access_request.opened</code> */
+    public static final Kind ACCESS_REQUEST_OPENED = new Kind("access_request.opened");
+
+    /** <code>access_request.sent</code> */
+    public static final Kind ACCESS_REQUEST_SENT = new Kind("access_request.sent");
+
+    /** <code>access_request.decided</code> */
+    public static final Kind ACCESS_REQUEST_DECIDED = new Kind("access_request.decided");
+
     /** <code>project.restored</code> */
     public static final Kind PROJECT_RESTORED = new Kind("project.restored");
 
@@ -92,6 +122,57 @@ public record Kind(@JsonValue String value) {
 
     /** <code>lease.cleanup_failed</code> */
     public static final Kind LEASE_CLEANUP_FAILED = new Kind("lease.cleanup_failed");
+
+    /** <code>rotation.failed</code> */
+    public static final Kind ROTATION_FAILED = new Kind("rotation.failed");
+
+    /** <code>rotation.old_value_kept</code> */
+    public static final Kind ROTATION_OLD_VALUE_KEPT = new Kind("rotation.old_value_kept");
+
+    /** <code>rotation.due</code> */
+    public static final Kind ROTATION_DUE = new Kind("rotation.due");
+
+    /** <code>role.created</code> */
+    public static final Kind ROLE_CREATED = new Kind("role.created");
+
+    /** <code>role.changed</code> */
+    public static final Kind ROLE_CHANGED = new Kind("role.changed");
+
+    /** <code>role.deleted</code> */
+    public static final Kind ROLE_DELETED = new Kind("role.deleted");
+
+    /** <code>member.custom_role_changed</code> */
+    public static final Kind MEMBER_CUSTOM_ROLE_CHANGED = new Kind("member.custom_role_changed");
+
+    /** <code>member.role_changed</code> */
+    public static final Kind MEMBER_ROLE_CHANGED = new Kind("member.role_changed");
+
+    /** <code>production_access.given</code> */
+    public static final Kind PRODUCTION_ACCESS_GIVEN = new Kind("production_access.given");
+
+    /** <code>org.sign_in_rules_changed</code> */
+    public static final Kind ORG_SIGN_IN_RULES_CHANGED = new Kind("org.sign_in_rules_changed");
+
+    /** <code>org.sign_in_rules_reset</code> */
+    public static final Kind ORG_SIGN_IN_RULES_RESET = new Kind("org.sign_in_rules_reset");
+
+    /** <code>sso.connection_added</code> */
+    public static final Kind SSO_CONNECTION_ADDED = new Kind("sso.connection_added");
+
+    /** <code>sso.connection_changed</code> */
+    public static final Kind SSO_CONNECTION_CHANGED = new Kind("sso.connection_changed");
+
+    /** <code>sso.connection_removed</code> */
+    public static final Kind SSO_CONNECTION_REMOVED = new Kind("sso.connection_removed");
+
+    /** <code>sso.settings_changed</code> */
+    public static final Kind SSO_SETTINGS_CHANGED = new Kind("sso.settings_changed");
+
+    /** <code>api_key.shortened</code> */
+    public static final Kind API_KEY_SHORTENED = new Kind("api_key.shortened");
+
+    /** <code>api_key.ending</code> */
+    public static final Kind API_KEY_ENDING = new Kind("api_key.ending");
 
     /** <code>notification.test</code> */
     public static final Kind NOTIFICATION_TEST = new Kind("notification.test");

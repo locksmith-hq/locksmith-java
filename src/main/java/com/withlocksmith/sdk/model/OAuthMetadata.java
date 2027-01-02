@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
  * @param authorizationGrantProfilesSupported <code>urn:ietf:params:oauth:grant-profile:wag</code> when workload authorization grants are accepted.
  * @param authorizationResponseIssParameterSupported <code>authorization_response_iss_parameter_supported</code>
  * @param codeChallengeMethodsSupported <code>code_challenge_methods_supported</code>
- * @param grantTypesSupported <code>authorization_code</code>, <code>refresh_token</code>, and the JWT bearer grant when workload authorization grants are accepted.
+ * @param grantTypesSupported <code>authorization_code</code>, <code>refresh_token</code>, <code>client_credentials</code>, and the JWT bearer grant when workload authorization grants are accepted.
  * @param idTokenSigningAlgValuesSupported <code>id_token_signing_alg_values_supported</code>
  * @param issuer <code>issuer</code>
  * @param jwksUri <code>jwks_uri</code>
@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
  * @param scopesSupported <code>scopes_supported</code>
  * @param subjectTypesSupported <code>subject_types_supported</code>
  * @param tokenEndpoint <code>token_endpoint</code>
- * @param tokenEndpointAuthMethodsSupported <code>token_endpoint_auth_methods_supported</code>
+ * @param tokenEndpointAuthMethodsSupported <code>none</code> for a client that signs a user in; the other two for <code>client_credentials</code>.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record OAuthMetadata(

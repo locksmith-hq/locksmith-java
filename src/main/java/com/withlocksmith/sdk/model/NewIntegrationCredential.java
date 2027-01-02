@@ -8,9 +8,9 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A token typed in the connect dialog, sealed in the browser to the seal key of an environment of the project
- * (<code>GET .../seal-key</code>), as a secret's first version is: the A0-7 payload under a fresh data key, and that key
- * sealed with HPKE (X-Wing). The seal binds <code>credential_ref</code> as the secret and version 1. This API never sees the
+ * A token typed in the connect dialog, sealed in the browser to the workspace's own seal key
+ * (<code>GET /v1/projects/&#123;project_id&#125;/integration-seal-key</code>, or <code>GET /v1/integrations/seal-key</code> for owners and admins),
+ * as a secret's first version is: the A0-7 payload under a fresh data key, and that key sealed with HPKE (X-Wing). The seal binds <code>credential_ref</code> as the secret and version 1. This API never sees the
  * token.
  *
  * @param ciphertext A0-7 <code>secret-payload</code> blob, base64. Sensitive: left out of toString.

@@ -25,8 +25,8 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What an agent calls: grants, relayed HTTP calls, AWS credentials and KMS, without ever holding a
- * stored secret.
+ * What an agent calls: grants, relayed HTTP calls, cloud credentials and KMS, without ever holding
+ * a stored secret.
  *
  * <p>The credential is exchanged for a short-lived agent token before a call when there is none or
  * it has less than 60 seconds left. A 401 from the gateway fails that call and drops the token, so
@@ -37,6 +37,9 @@ public final class LocksmithAgent {
     static final String GATEWAY = "gateway";
     private static final String CONTROL_PLANE = "control plane";
     private static final String JSON = "application/json";
+
+    /** The longest the gateway holds a question about an approval open. */
+    private static final Duration MAX_APPROVAL_WAIT = Duration.ofSeconds(50);
 
     private final URI gatewayUrl;
     private final Transport gateway;
@@ -169,6 +172,42 @@ public final class LocksmithAgent {
                 new SecretString(answer.secretAccessKey),
                 new SecretString(answer.sessionToken),
                 answer.expiration);
+    }
+
+    /** A short-lived Google Cloud access token from a grant. */
+    public GcpCredentials gcpCredentials(GcpCredentialsRequest request) {
+        GcpAnswer answer =
+                read(
+                        new Call("POST", "/v1/gcp/credentials").json(request),
+                        new TypeReference<>() {});
+        if (answer.accessToken == null
+                || answer.serviceAccount == null
+                || answer.expiresAt == null) {
+            throw Json.unexpected(GATEWAY);
+        }
+        return new GcpCredentials(
+                new SecretString(answer.accessToken), answer.serviceAccount, answer.expiresAt);
+    }
+
+    /**
+     * Whether a person approved a call the gateway held. Once they did, make the same call again.
+     *
+     * @param approvalId the error's {@link LocksmithException#approvalId()}
+     * @param wait how long the gateway may wait for a decision before it answers, up to 50 seconds,
+     *     on top of the timeout; zero to answer at once
+     */
+    public ApprovalStatus approvalStatus(String approvalId, Duration wait) {
+        var call = new Call("GET", "/v1/approvals/" + Call.segment(approvalId));
+        long seconds = Math.min(wait.toSeconds(), MAX_APPROVAL_WAIT.toSeconds());
+        if (seconds > 0) {
+            call.query("wait", seconds);
+            call.wait = Duration.ofSeconds(seconds);
+        }
+        ApprovalAnswer answer = read(call, new TypeReference<>() {});
+        if (answer.status == null) {
+            throw Json.unexpected(GATEWAY);
+        }
+        return answer.status;
     }
 
     /** KMS operations with the keys the agent has a grant on. */
@@ -314,6 +353,13 @@ public final class LocksmithAgent {
             @JsonProperty("SecretAccessKey") @Nullable String secretAccessKey,
             @JsonProperty("SessionToken") @Nullable String sessionToken,
             @JsonProperty("Expiration") @Nullable Instant expiration) {}
+
+    private record GcpAnswer(
+            @JsonProperty("access_token") @Nullable String accessToken,
+            @JsonProperty("service_account") @Nullable String serviceAccount,
+            @JsonProperty("expires_at") @Nullable Instant expiresAt) {}
+
+    private record ApprovalAnswer(@JsonProperty("status") @Nullable ApprovalStatus status) {}
 
     private record Upstreams(@JsonProperty("upstreams") @Nullable List<String> upstreams) {}
 

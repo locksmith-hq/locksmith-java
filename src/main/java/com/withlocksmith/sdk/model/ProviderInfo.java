@@ -14,7 +14,6 @@ import org.jspecify.annotations.Nullable;
  * @param available The gateway can run syncs for it today.
  * @param capabilities <code>capabilities</code>
  * @param category <code>cloud</code>, <code>ci</code>, <code>hosting</code>, <code>vault</code>, <code>database</code>, <code>platform</code> or <code>other</code>.
- * @param checkScope The scope fields the connection check needs (a repository-scoped token is checked on its repository): a new connection gives them in <code>check_scope</code>. Empty when the sign-in is checked alone.
  * @param config Settings of a connection that are not secret (an instance URL, a region).
  * @param docs <code>docs</code>
  * @param id The provider's id (<code>github</code>, <code>vercel</code>, ...).
@@ -28,7 +27,6 @@ public record ProviderInfo(
         @JsonProperty("available") boolean available,
         @JsonProperty("capabilities") ProviderCapabilities capabilities,
         @JsonProperty("category") String category,
-        @JsonProperty("check_scope") List<String> checkScope,
         @JsonProperty("config") List<ProviderField> config,
         @JsonProperty("docs") @Nullable String docs,
         @JsonProperty("id") String id,

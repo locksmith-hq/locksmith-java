@@ -13,6 +13,7 @@ import org.jspecify.annotations.Nullable;
  * key.
  *
  * @param ciphertext A0-7 <code>secret-payload</code> blob, base64. Sensitive: left out of toString.
+ * @param clientRef The client's own name for this write, such as <code>2026-12</code>: letters, digits and <code>._:-</code>. A repeat of a name that was saved, or that still waits for approval, answers that write and saves nothing. Never derive it from the value.
  * @param keyRef The seal key the data key was sealed to (<code>SealKey.key_ref</code>).
  * @param service A known service the client detected from the value's prefix before sealing (GW-2), by its catalog id. The secret gets that service's relay binding unless it already has one a person or a first use set. Never the value.
  * @param version Must be the next version (the secret's <code>version_count</code> + 1); the AEAD binds it, so it is fixed before sealing.
@@ -21,6 +22,7 @@ import org.jspecify.annotations.Nullable;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record NewSealedVersion(
         @JsonProperty("ciphertext") String ciphertext,
+        @JsonProperty("client_ref") @Nullable String clientRef,
         @JsonProperty("key_ref") String keyRef,
         @JsonProperty("service") @Nullable String service,
         @JsonProperty("version") int version,
@@ -29,6 +31,7 @@ public record NewSealedVersion(
     @Override
     public String toString() {
         return "NewSealedVersion[" + "ciphertext=[REDACTED]"
+                + ", " + "clientRef=" + clientRef
                 + ", " + "keyRef=" + keyRef
                 + ", " + "service=" + service
                 + ", " + "version=" + version
@@ -43,6 +46,7 @@ public record NewSealedVersion(
     /** Builds a {@link NewSealedVersion}. */
     public static final class Builder {
         private @Nullable String ciphertext;
+        private @Nullable String clientRef;
         private @Nullable String keyRef;
         private @Nullable String service;
         private @Nullable Integer version;
@@ -53,6 +57,12 @@ public record NewSealedVersion(
         /** Sets <code>ciphertext</code> (required). */
         public Builder ciphertext(String ciphertext) {
             this.ciphertext = ciphertext;
+            return this;
+        }
+
+        /** Sets <code>clientRef</code>. */
+        public Builder clientRef(@Nullable String clientRef) {
+            this.clientRef = clientRef;
             return this;
         }
 
@@ -84,6 +94,7 @@ public record NewSealedVersion(
         public NewSealedVersion build() {
             return new NewSealedVersion(
                     Objects.requireNonNull(ciphertext, "ciphertext"),
+                    clientRef,
                     Objects.requireNonNull(keyRef, "keyRef"),
                     service,
                     Objects.requireNonNull(version, "version"),

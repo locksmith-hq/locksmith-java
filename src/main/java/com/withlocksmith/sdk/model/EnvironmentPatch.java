@@ -9,15 +9,19 @@ import org.jspecify.annotations.Nullable;
 /**
  * <code>PATCH</code> body of an environment: name, description and the production tag.
  *
+ * @param agentLimits <code>agent_limits</code>
  * @param description <code>description</code>
  * @param name <code>name</code>
  * @param production <code>production</code>
+ * @param requireApproval <code>false</code> stops asking for approval of changes to its secrets (workspace owners and admins). Asking for it is not part of this build: <code>true</code> is refused unless it is on already.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record EnvironmentPatch(
+        @JsonProperty("agent_limits") @Nullable EnvironmentAgentLimits agentLimits,
         @JsonProperty("description") @Nullable String description,
         @JsonProperty("name") @Nullable String name,
-        @JsonProperty("production") @Nullable Boolean production) {
+        @JsonProperty("production") @Nullable Boolean production,
+        @JsonProperty("require_approval") @Nullable Boolean requireApproval) {
     /** Starts a new one; set the required properties before {@link Builder#build()}. */
     public static Builder builder() {
         return new Builder();
@@ -25,11 +29,19 @@ public record EnvironmentPatch(
 
     /** Builds a {@link EnvironmentPatch}. */
     public static final class Builder {
+        private @Nullable EnvironmentAgentLimits agentLimits;
         private @Nullable String description;
         private @Nullable String name;
         private @Nullable Boolean production;
+        private @Nullable Boolean requireApproval;
 
         private Builder() {}
+
+        /** Sets <code>agentLimits</code>. */
+        public Builder agentLimits(@Nullable EnvironmentAgentLimits agentLimits) {
+            this.agentLimits = agentLimits;
+            return this;
+        }
 
         /** Sets <code>description</code>. */
         public Builder description(@Nullable String description) {
@@ -49,12 +61,20 @@ public record EnvironmentPatch(
             return this;
         }
 
+        /** Sets <code>requireApproval</code>. */
+        public Builder requireApproval(@Nullable Boolean requireApproval) {
+            this.requireApproval = requireApproval;
+            return this;
+        }
+
         /** The finished value. */
         public EnvironmentPatch build() {
             return new EnvironmentPatch(
+                    agentLimits,
                     description,
                     name,
-                    production);
+                    production,
+                    requireApproval);
         }
     }
 }

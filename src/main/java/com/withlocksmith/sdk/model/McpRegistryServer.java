@@ -4,11 +4,14 @@ package com.withlocksmith.sdk.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.time.Instant;
 import org.jspecify.annotations.Nullable;
 
 /**
  * One server from the MCP Registry. Its text is the registry's, shown as text.
  *
+ * @param deprecated Its publisher marked it deprecated.
+ * @param deprecationNote What the publisher says about that, such as the server that replaces it.
  * @param description <code>description</code>
  * @param header The header it asks for, when it asks for one.
  * @param headerHint What the registry says to put in the header.
@@ -17,14 +20,18 @@ import org.jspecify.annotations.Nullable;
  * @param listingId The directory's id for it.
  * @param name The registry name, such as <code>com.example/notes</code>.
  * @param publisher Who published it: the GitHub account of an <code>io.github.*</code> name, else its domain.
+ * @param publisherProof <code>publisher_proof</code>
  * @param repositoryUrl <code>repository_url</code>
  * @param title <code>title</code>
+ * @param updatedAt When its entry in the registry last changed.
  * @param url Its streamable HTTP endpoint.
  * @param version <code>version</code>
  * @param websiteUrl <code>website_url</code>
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record McpRegistryServer(
+        @JsonProperty("deprecated") boolean deprecated,
+        @JsonProperty("deprecation_note") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String deprecationNote,
         @JsonProperty("description") String description,
         @JsonProperty("header") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String header,
         @JsonProperty("header_hint") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String headerHint,
@@ -33,8 +40,10 @@ public record McpRegistryServer(
         @JsonProperty("listing_id") String listingId,
         @JsonProperty("name") String name,
         @JsonProperty("publisher") String publisher,
+        @JsonProperty("publisher_proof") McpPublisherProof publisherProof,
         @JsonProperty("repository_url") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String repositoryUrl,
         @JsonProperty("title") String title,
+        @JsonProperty("updated_at") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Instant updatedAt,
         @JsonProperty("url") String url,
         @JsonProperty("version") String version,
         @JsonProperty("website_url") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String websiteUrl) {

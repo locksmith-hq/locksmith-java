@@ -8,12 +8,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 /**
  * One org of <code>GET /v1/orgs</code>.
  *
+ * @param agentHooksRequired The workspace keeps agent hooks on: the caller cannot turn them off in the desktop app.
  * @param id The org's public id: the value of <code>X-Locksmith-Org</code> that selects it.
  * @param name <code>name</code>
  * @param role The caller's role in it.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record OrgListItem(
+        @JsonProperty("agent_hooks_required") boolean agentHooksRequired,
         @JsonProperty("id") String id,
         @JsonProperty("name") String name,
         @JsonProperty("role") OrgRole role) {

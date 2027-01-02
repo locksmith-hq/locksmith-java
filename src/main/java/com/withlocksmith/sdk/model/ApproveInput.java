@@ -10,12 +10,14 @@ import org.jspecify.annotations.Nullable;
  * A person's yes.
  *
  * @param hours For <code>rule</code>: 1 to 24 hours (default 1).
+ * @param minutes For <code>rule</code>, instead of <code>hours</code>: 15 to 1440 minutes.
  * @param note <code>note</code>
  * @param scope <code>scope</code>
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ApproveInput(
         @JsonProperty("hours") @Nullable Integer hours,
+        @JsonProperty("minutes") @Nullable Integer minutes,
         @JsonProperty("note") @Nullable String note,
         @JsonProperty("scope") @Nullable ApproveScope scope) {
     /** Starts a new one; set the required properties before {@link Builder#build()}. */
@@ -26,6 +28,7 @@ public record ApproveInput(
     /** Builds a {@link ApproveInput}. */
     public static final class Builder {
         private @Nullable Integer hours;
+        private @Nullable Integer minutes;
         private @Nullable String note;
         private @Nullable ApproveScope scope;
 
@@ -34,6 +37,12 @@ public record ApproveInput(
         /** Sets <code>hours</code>. */
         public Builder hours(@Nullable Integer hours) {
             this.hours = hours;
+            return this;
+        }
+
+        /** Sets <code>minutes</code>. */
+        public Builder minutes(@Nullable Integer minutes) {
+            this.minutes = minutes;
             return this;
         }
 
@@ -53,6 +62,7 @@ public record ApproveInput(
         public ApproveInput build() {
             return new ApproveInput(
                     hours,
+                    minutes,
                     note,
                     scope);
         }

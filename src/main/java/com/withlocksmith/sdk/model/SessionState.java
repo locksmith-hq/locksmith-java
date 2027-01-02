@@ -15,8 +15,8 @@ public record SessionState(@JsonValue String value) {
     /** <code>live</code> */
     public static final SessionState LIVE = new SessionState("live");
 
-    /** <code>expired</code> */
-    public static final SessionState EXPIRED = new SessionState("expired");
+    /** <code>ended</code> */
+    public static final SessionState ENDED = new SessionState("ended");
 
     /** <code>revoked</code> */
     public static final SessionState REVOKED = new SessionState("revoked");

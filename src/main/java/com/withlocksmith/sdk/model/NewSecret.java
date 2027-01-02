@@ -10,11 +10,13 @@ import org.jspecify.annotations.Nullable;
 /**
  * The API's <code>NewSecret</code>.
  *
+ * @param cloudRole A cloud role: it stands for a role in a cloud account and never has a value. Only the project's admins make one, and it is fixed from then on.
  * @param description <code>description</code>
  * @param name <code>name</code>
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record NewSecret(
+        @JsonProperty("cloud_role") @Nullable Boolean cloudRole,
         @JsonProperty("description") @Nullable String description,
         @JsonProperty("name") String name) {
     /** Starts a new one; set the required properties before {@link Builder#build()}. */
@@ -24,10 +26,17 @@ public record NewSecret(
 
     /** Builds a {@link NewSecret}. */
     public static final class Builder {
+        private @Nullable Boolean cloudRole;
         private @Nullable String description;
         private @Nullable String name;
 
         private Builder() {}
+
+        /** Sets <code>cloudRole</code>. */
+        public Builder cloudRole(@Nullable Boolean cloudRole) {
+            this.cloudRole = cloudRole;
+            return this;
+        }
 
         /** Sets <code>description</code>. */
         public Builder description(@Nullable String description) {
@@ -44,6 +53,7 @@ public record NewSecret(
         /** The finished value. */
         public NewSecret build() {
             return new NewSecret(
+                    cloudRole,
                     description,
                     Objects.requireNonNull(name, "name"));
         }

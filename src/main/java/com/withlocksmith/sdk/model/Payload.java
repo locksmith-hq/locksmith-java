@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
  * @param link A console route (<code>#/...</code> without the hash), never an external URL.
  * @param objectName What it acted on, by name (an agent's name), or null when the org itself was the target.
  * @param occurredAt RFC 3339, UTC.
- * @param reason Why the gateway refused a request: the ledger's outcome code (<code>no_grant</code>, <code>denied</code>, <code>denied_address</code>).
+ * @param reason Why the gateway refused a request: what refused it (<code>rate_limited</code>, <code>approval_required</code>), else the ledger's outcome code (<code>no_grant</code>, <code>denied</code>, <code>denied_address</code>).
  * @param secretName The secret a gateway event was about, by name (<code>production / STRIPE_KEY</code>).
  * @param stops What a hold stops: <code>changes</code>, <code>agents</code>, <code>relay</code>.
  */

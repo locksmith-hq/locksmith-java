@@ -9,7 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * The public key of one version of an asymmetric key. Public: share it freely.
  *
  * @param keyId <code>key_id</code>
- * @param publicKey The raw public key (X-Wing 1216 bytes; ML-DSA-65 1952; ML-DSA-87 2592; Ed25519 32; Ed25519+ML-DSA-65 the Ed25519 key then the ML-DSA-65 key), standard base64.
+ * @param publicKey The raw public key (X-Wing 1216 bytes; ML-DSA-65 1952; ML-DSA-87 2592; Ed25519 32; Ed25519+ML-DSA-65 the Ed25519 key then the ML-DSA-65 key), or a DER SubjectPublicKeyInfo for ECDSA P-256 (91 bytes) and RSA 3072 (422 bytes). Standard base64.
  * @param spec <code>spec</code>
  * @param version <code>version</code>
  */

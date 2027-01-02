@@ -4,17 +4,31 @@ package com.withlocksmith.sdk.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What the person deciding sees of a held relay call.
  *
+ * @param action <code>action</code>
+ * @param body <code>body</code>
+ * @param headers The headers the agent sends, by name; an approval of the call covers them. Those that only say who is calling or how to answer (<code>User-Agent</code>, <code>Accept</code>, <code>Accept-Language</code>, <code>Idempotency-Key</code>, <code>X-Request-Id</code>, <code>Traceparent</code>, <code>Tracestate</code>) are not covered and not listed. Empty once the approval is no longer open.
+ * @param headersTruncated The call has more headers than are listed.
  * @param host <code>host</code>
- * @param method Upper case.
- * @param path The path only: no query.
+ * @param method Upper case. <code>PUSH</code>, <code>CONNECT</code> and <code>ASSUME</code> for a push, a database or SSH server, and cloud credentials.
+ * @param path The path only, with anything shaped like a credential cut out.
+ * @param query <code>query</code>
+ * @param truncated The host or path is only its start.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record CallPreview(
+        @JsonProperty("action") @Nullable HeldAction action,
+        @JsonProperty("body") @Nullable CallBody body,
+        @JsonProperty("headers") @Nullable List<CallHeader> headers,
+        @JsonProperty("headers_truncated") @Nullable Boolean headersTruncated,
         @JsonProperty("host") String host,
         @JsonProperty("method") String method,
-        @JsonProperty("path") String path) {
+        @JsonProperty("path") String path,
+        @JsonProperty("query") @Nullable CallQuery query,
+        @JsonProperty("truncated") @Nullable Boolean truncated) {
 }

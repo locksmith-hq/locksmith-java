@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * The API's <code>ConsentArea</code>.
  *
- * @param area <code>projects</code>, <code>secrets</code>, <code>agent_access</code> or <code>audit_log</code>.
+ * @param area <code>projects</code>, <code>secrets</code>, <code>agent_access</code>, <code>agent_setup</code>, <code>users</code> or <code>audit_log</code>.
  * @param levels The levels the person's role can authorize, <code>none</code> first.
  * @param sensitive Whether the area deserves a second look (shown with a caution).
  * @param summary <code>summary</code>

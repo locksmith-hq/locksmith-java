@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * @param revokedAt <code>revoked_at</code>
  * @param secretId <code>secret_id</code>
  * @param secretName The saved secret's name (a pasted value has none).
- * @param state <code>active</code>, <code>expired</code>, <code>used</code> (no views left) or <code>revoked</code>.
+ * @param state <code>active</code>, <code>expired</code>, <code>used</code> (no views left), <code>revoked</code>, <code>preparing</code> (its key is being sealed) or <code>failed</code> (that never finished, so the link opens nothing).
  * @param version The version shared (1 for a pasted value).
  * @param views <code>views</code>
  */

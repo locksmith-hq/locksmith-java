@@ -16,13 +16,15 @@ import org.jspecify.annotations.Nullable;
  * @param description <code>description</code>
  * @param expiresAt Optional absolute end, in the future. After it the agent can never get a token again.
  * @param name <code>name</code>
+ * @param withEnrollmentSecret <code>false</code> registers the agent with no enrollment secret, for one that signs in another way (a CI or cloud identity). <code>POST /v1/agents/&#123;agent_id&#125;/enrollment-secret</code> can still make one later. <code>allowed_cidrs</code> limits the secret, so it cannot be set without one. The default is <code>true</code>.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record NewAgent(
         @JsonProperty("allowed_cidrs") @Nullable List<String> allowedCidrs,
         @JsonProperty("description") @Nullable String description,
         @JsonProperty("expires_at") @Nullable Instant expiresAt,
-        @JsonProperty("name") String name) {
+        @JsonProperty("name") String name,
+        @JsonProperty("with_enrollment_secret") @Nullable Boolean withEnrollmentSecret) {
     /** Starts a new one; set the required properties before {@link Builder#build()}. */
     public static Builder builder() {
         return new Builder();
@@ -34,6 +36,7 @@ public record NewAgent(
         private @Nullable String description;
         private @Nullable Instant expiresAt;
         private @Nullable String name;
+        private @Nullable Boolean withEnrollmentSecret;
 
         private Builder() {}
 
@@ -61,13 +64,20 @@ public record NewAgent(
             return this;
         }
 
+        /** Sets <code>withEnrollmentSecret</code>. */
+        public Builder withEnrollmentSecret(@Nullable Boolean withEnrollmentSecret) {
+            this.withEnrollmentSecret = withEnrollmentSecret;
+            return this;
+        }
+
         /** The finished value. */
         public NewAgent build() {
             return new NewAgent(
                     allowedCidrs,
                     description,
                     expiresAt,
-                    Objects.requireNonNull(name, "name"));
+                    Objects.requireNonNull(name, "name"),
+                    withEnrollmentSecret);
         }
     }
 }

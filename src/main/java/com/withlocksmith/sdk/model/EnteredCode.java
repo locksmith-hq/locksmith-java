@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The code a user typed. No <code>Debug</code>: it is a credential while it is live.
  *
- * @param code The 6 digits from the email. Spaces and dashes are ignored. Sensitive: left out of toString.
+ * @param code The 6 digits from the email or the authenticator app, or a recovery code. Spaces and dashes are ignored. Sensitive: left out of toString.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record EnteredCode(

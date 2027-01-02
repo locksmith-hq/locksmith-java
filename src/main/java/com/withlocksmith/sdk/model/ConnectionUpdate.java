@@ -10,22 +10,19 @@ import org.jspecify.annotations.Nullable;
 /**
  * Only the fields given change; <code>config</code> and <code>credentials</code> are replaced as a whole.
  *
- * @param checkScope As for a new connection. Without it, a provider that checks on a target is checked on the scope of the connection's oldest sync.
  * @param config <code>config</code>
  * @param credentials Sensitive: left out of toString.
  * @param name <code>name</code>
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ConnectionUpdate(
-        @JsonProperty("check_scope") @Nullable Map<String, String> checkScope,
         @JsonProperty("config") @Nullable Map<String, String> config,
         @JsonProperty("credentials") @Nullable Map<String, CredentialRef> credentials,
         @JsonProperty("name") @Nullable String name) {
     /** The record with its sensitive properties redacted. */
     @Override
     public String toString() {
-        return "ConnectionUpdate[" + "checkScope=" + checkScope
-                + ", " + "config=" + config
+        return "ConnectionUpdate[" + "config=" + config
                 + ", " + "credentials=[REDACTED]"
                 + ", " + "name=" + name + "]";
     }
@@ -37,18 +34,11 @@ public record ConnectionUpdate(
 
     /** Builds a {@link ConnectionUpdate}. */
     public static final class Builder {
-        private @Nullable Map<String, String> checkScope;
         private @Nullable Map<String, String> config;
         private @Nullable Map<String, CredentialRef> credentials;
         private @Nullable String name;
 
         private Builder() {}
-
-        /** Sets <code>checkScope</code>. */
-        public Builder checkScope(@Nullable Map<String, String> checkScope) {
-            this.checkScope = checkScope;
-            return this;
-        }
 
         /** Sets <code>config</code>. */
         public Builder config(@Nullable Map<String, String> config) {
@@ -71,7 +61,6 @@ public record ConnectionUpdate(
         /** The finished value. */
         public ConnectionUpdate build() {
             return new ConnectionUpdate(
-                    checkScope,
                     config,
                     credentials,
                     name);

@@ -5,15 +5,18 @@ package com.withlocksmith.sdk.model;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The API's <code>AgentProfileList</code>.
  *
  * @param items <code>items</code>
  * @param network Whether addresses and User-Agents are shown to this reader (workspace owners and admins).
+ * @param next The <code>cursor</code> of the next page; absent on the last one.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record AgentProfileList(
         @JsonProperty("items") List<AgentProfile> items,
-        @JsonProperty("network") boolean network) {
+        @JsonProperty("network") boolean network,
+        @JsonProperty("next") @Nullable String next) {
 }

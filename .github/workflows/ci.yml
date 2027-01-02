@@ -59,8 +59,11 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - name: The shared spec and scenarios are the synced ones
+      - name: The API description is the one of the commit in spec/SOURCE
+        run: python3 spec/sync.py --check
+      - name: The test scenarios match the API description
         run: python3 fixtures/validate.py
+      - run: scripts/check-file-length.sh
       - name: The generated code matches the spec
         run: python3 tools/generate.py --check
       - run: mvn -B -ntp spotless:check

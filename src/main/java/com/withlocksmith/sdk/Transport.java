@@ -62,7 +62,7 @@ final class Transport {
             request.header("X-Locksmith-Org", orgId);
         }
 
-        HttpResponse<byte[]> response = await(request.build());
+        HttpResponse<byte[]> response = await(request.build(), timeout.plus(call.wait));
         if (response.statusCode() / 100 != 2) {
             throw LocksmithException.of(api, response.statusCode(), response.body(), held);
         }
@@ -78,11 +78,11 @@ final class Transport {
     }
 
     /** {@link HttpRequest.Builder#timeout} stops at the headers; this covers the body as well. */
-    private HttpResponse<byte[]> await(HttpRequest request) {
+    private HttpResponse<byte[]> await(HttpRequest request, Duration limit) {
         CompletableFuture<HttpResponse<byte[]>> answer =
                 http.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray());
         try {
-            return answer.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
+            return answer.get(limit.toMillis(), TimeUnit.MILLISECONDS);
         } catch (TimeoutException e) {
             answer.cancel(true);
             throw new LocksmithException("Locksmith " + api + " did not answer in time", e);

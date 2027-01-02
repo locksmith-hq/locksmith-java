@@ -20,9 +20,9 @@ import org.jspecify.annotations.Nullable;
  * @param credentials Sign-in fields: secrets by id, plain values for fields that are not secret. Sensitive: left out of toString.
  * @param id <code>id</code>
  * @param name <code>name</code>
- * @param projectId <code>project_id</code>
+ * @param projectId The project it belongs to; <code>null</code> for a connection of the workspace, which owners and admins manage.
  * @param provider <code>provider</code>
- * @param sharedWith The other projects whose syncs may use it (its home is <code>project_id</code>). Only the home project's managers change or remove the connection.
+ * @param sharedWith The other projects whose syncs may use it (its home is <code>project_id</code>). Only the home project's managers change or remove the connection; with no home, workspace owners and admins do.
  * @param status Whether the gateway can still sign in with it: <code>ok</code>, <code>failing</code> (see <code>status_reason</code>) or <code>unchecked</code>.
  * @param statusAt When the status was last learned.
  * @param statusMessage What to fix, in words, when it is failing.
@@ -40,7 +40,7 @@ public record Connection(
         @JsonProperty("credentials") Map<String, CredentialRef> credentials,
         @JsonProperty("id") String id,
         @JsonProperty("name") String name,
-        @JsonProperty("project_id") String projectId,
+        @JsonProperty("project_id") @Nullable String projectId,
         @JsonProperty("provider") String provider,
         @JsonProperty("shared_with") List<String> sharedWith,
         @JsonProperty("status") String status,

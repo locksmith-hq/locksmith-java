@@ -18,6 +18,9 @@ public record ServerAuth(@JsonValue String value) {
     /** <code>secret_header</code> */
     public static final ServerAuth SECRET_HEADER = new ServerAuth("secret_header");
 
+    /** <code>oauth</code> */
+    public static final ServerAuth OAUTH = new ServerAuth("oauth");
+
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public ServerAuth {
         Objects.requireNonNull(value);

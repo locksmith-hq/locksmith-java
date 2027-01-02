@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 /**
  * A plan of the catalog.
  *
- * @param id <code>free</code>, <code>team</code> or <code>enterprise</code>.
+ * @param id <code>free</code>, <code>team</code>, <code>business</code> or <code>enterprise</code>.
  * @param name <code>name</code>
  * @param rank Higher includes more.
  */

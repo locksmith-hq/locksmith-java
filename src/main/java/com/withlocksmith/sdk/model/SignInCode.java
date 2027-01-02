@@ -11,18 +11,24 @@ import org.jspecify.annotations.Nullable;
  * Where this sign-in stands.
  *
  * @param askEverySignIn The user asks for a code at every sign-in, in every workspace.
+ * @param authenticator The code comes from the user's authenticator app (or is one of their recovery codes): none is sent by email.
+ * @param canAddAuthenticator The user can set up an authenticator app here.
  * @param canSend This Locksmith can send email. Without it no code can be sent.
  * @param codeExpiresAt When the code sent last stops working, while it still can be entered.
  * @param emailHint Where the code goes, partly hidden (<code>t•••&#64;example.com</code>). Null when the issuer gave no email.
  * @param proven This sign-in entered a right code.
+ * @param recoveryCodesLeft How many recovery codes still work. Null without an authenticator app.
  * @param sendAfter When another code can be sent. Null: now.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record SignInCode(
         @JsonProperty("ask_every_sign_in") boolean askEverySignIn,
+        @JsonProperty("authenticator") boolean authenticator,
+        @JsonProperty("can_add_authenticator") boolean canAddAuthenticator,
         @JsonProperty("can_send") boolean canSend,
         @JsonProperty("code_expires_at") @Nullable Instant codeExpiresAt,
         @JsonProperty("email_hint") @Nullable String emailHint,
         @JsonProperty("proven") boolean proven,
+        @JsonProperty("recovery_codes_left") @Nullable Long recoveryCodesLeft,
         @JsonProperty("send_after") @Nullable Instant sendAfter) {
 }

@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  * @param primaryVersion The version that encrypts, signs and MACs. Starts at 1.
  * @param projectId <code>project_id</code>
  * @param rotationDays Days between automatic rotations, or none.
- * @param spec <code>aes-256-gcm</code>, <code>hmac-sha-256</code>, <code>x-wing</code>, <code>ml-dsa-65</code>, <code>ml-dsa-87</code>, <code>ed25519+ml-dsa-65</code> or <code>ed25519</code>.
+ * @param spec <code>aes-256-gcm</code>, <code>hmac-sha-256</code>, <code>x-wing</code>, <code>ml-dsa-65</code>, <code>ml-dsa-87</code>, <code>ed25519+ml-dsa-65</code>, <code>ed25519</code>, <code>ecdsa-p256</code> or <code>rsa-3072</code>.
  * @param state <code>enabled</code>, <code>disabled</code> or <code>pending_deletion</code>.
  * @param updatedAt <code>updated_at</code>
  * @param usage <code>encrypt_decrypt</code>, <code>mac</code> or <code>sign_verify</code>.

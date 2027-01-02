@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * One audit event.
  *
- * @param actor <code>agent:&lt;id&gt;</code>, <code>user:&lt;id&gt;</code> or <code>service:&lt;code&gt;</code>. A user is named by public id, as is every id of a kind the API names by public id (an id of a row that is gone, or no longer visible, reads <code>unknown</code>).
+ * @param actor <code>agent:&lt;id&gt;</code>, <code>user:&lt;id&gt;</code>, <code>serviceaccount:&lt;id&gt;</code> or <code>service:&lt;code&gt;</code>. A user is named by public id, as is every id of a kind the API names by public id (an id of a row that is gone, or no longer visible, reads <code>unknown</code>).
  * @param at <code>at</code>
  * @param attrs Identifier-typed attributes (ids, hosts, codes, integers) only.
  * @param category The area of the console the event belongs to: <code>secrets</code>, <code>gateway</code> or <code>workspace</code> (the <code>category</code> filter's values).

@@ -3,6 +3,7 @@ package com.withlocksmith.sdk;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.StringJoiner;
 import org.jspecify.annotations.Nullable;
 
@@ -14,6 +15,9 @@ final class Call {
     byte @Nullable [] body;
     @Nullable String contentType;
     boolean anonymous;
+
+    /** How long the API may hold the answer back, on top of the client's timeout. */
+    Duration wait = Duration.ZERO;
 
     Call(String method, String path) {
         this.method = method;

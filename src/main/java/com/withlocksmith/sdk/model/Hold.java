@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * One live hold on a workspace.
  *
- * @param key Who owns the hold and why: <code>admin.agents</code>, <code>billing.suspension</code>, <code>security.quarantine</code>.
+ * @param key Who owns the hold and why: <code>admin.agents</code>, <code>billing.suspension</code>, <code>security.quarantine</code>. Sensitive: left out of toString.
  * @param placedAt <code>placed_at</code>
  * @param placedBy <code>user</code>, <code>agent</code> or <code>service</code>: who placed it.
  * @param reason Why, for the workspace's people.
@@ -23,4 +23,13 @@ public record Hold(
         @JsonProperty("placed_by") String placedBy,
         @JsonProperty("reason") String reason,
         @JsonProperty("stops") List<String> stops) {
+    /** The record with its sensitive properties redacted. */
+    @Override
+    public String toString() {
+        return "Hold[" + "key=[REDACTED]"
+                + ", " + "placedAt=" + placedAt
+                + ", " + "placedBy=" + placedBy
+                + ", " + "reason=" + reason
+                + ", " + "stops=" + stops + "]";
+    }
 }

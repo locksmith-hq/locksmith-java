@@ -13,10 +13,13 @@ import org.jspecify.annotations.Nullable;
  * @param catalogKey What <code>catalog_key</code> names when a server is connected from this entry.
  * @param category <code>category</code>
  * @param credentialHint <code>credential_hint</code>
+ * @param credentialOptional The server also works with no credential: connect it with <code>auth: none</code>, or with the key <code>auth</code> describes.
  * @param displayName <code>display_name</code>
  * @param docsUrl <code>docs_url</code>
  * @param header <code>header</code>
- * @param oauthOnly Listed but not connectable yet: the server signs in only with OAuth.
+ * @param oauth The server signs its users in with OAuth: offer it first, and the credential <code>auth</code> describes as the other way.
+ * @param oauthOnly OAuth is its only sign-in.
+ * @param popularRank Its place among the popular servers, 1 the most popular; <code>null</code> for one that is not among them.
  * @param publisher <code>publisher</code>
  * @param summary <code>summary</code>
  * @param template <code>template</code>
@@ -29,10 +32,13 @@ public record McpCatalogEntry(
         @JsonProperty("catalog_key") String catalogKey,
         @JsonProperty("category") Category category,
         @JsonProperty("credential_hint") String credentialHint,
+        @JsonProperty("credential_optional") boolean credentialOptional,
         @JsonProperty("display_name") String displayName,
         @JsonProperty("docs_url") String docsUrl,
         @JsonProperty("header") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String header,
+        @JsonProperty("oauth") boolean oauth,
         @JsonProperty("oauth_only") boolean oauthOnly,
+        @JsonProperty("popular_rank") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long popularRank,
         @JsonProperty("publisher") String publisher,
         @JsonProperty("summary") String summary,
         @JsonProperty("template") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String template,

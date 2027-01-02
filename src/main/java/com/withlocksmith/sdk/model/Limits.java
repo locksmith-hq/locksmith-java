@@ -9,31 +9,59 @@ import org.jspecify.annotations.Nullable;
 /**
  * One entry per limit key. Null is unlimited.
  *
+ * @param activeCertificates Certificates that are neither revoked nor past their end. Renewing one counts once.
  * @param agents <code>agents</code>
  * @param auditDays <code>audit_days</code>
+ * @param certificateAuthorities Certificate authorities that are not disabled.
  * @param decoys <code>decoys</code>
  * @param environmentsPerProject <code>environments_per_project</code>
+ * @param invitesPerDay Invites the workspace may send in a day, under the cap every server keeps.
  * @param kmsKeys <code>kms_keys</code>
  * @param kmsOperationsPerMonth <code>kms_operations_per_month</code>
+ * @param kmsOperationsPerUser What each user adds to the workspace's monthly key operations, pooled.
+ * @param linkedWorkspaces Workspaces linked to this one (counted by the paid build, which has them).
+ * @param mcpServers Connected MCP servers, under the cap every server keeps.
  * @param projects <code>projects</code>
+ * @param recordingGigabytesPerUser Gigabytes of recordings each user adds to what the workspace keeps. The open build keeps none.
  * @param relayedRequestsPerMonth <code>relayed_requests_per_month</code>
+ * @param relayedRequestsPerUser What each user adds to the workspace's monthly relayed requests, pooled.
  * @param restoreDays How far back a project can be restored, in days (point-in-time recovery, paid build).
+ * @param scanRepositories Repositories scanned for secrets.
+ * @param serviceAccounts Identities of CI jobs and servers.
+ * @param shareLinkDays The longest a new share link may live, in days. A plan that names it makes no link without an end.
+ * @param shareLinkViews The most times a new share link may open. A plan that names it makes no link without a view limit.
+ * @param shareLinks Share links that still open, across the workspace.
  * @param ssoConnections Single sign-on connections (counted by the paid build, which has them).
+ * @param syncs Syncs of an environment to another system.
  * @param users <code>users</code>
  * @param workloadIdentities <code>workload_identities</code>
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Limits(
+        @JsonProperty("active_certificates") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long activeCertificates,
         @JsonProperty("agents") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long agents,
         @JsonProperty("audit_days") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long auditDays,
+        @JsonProperty("certificate_authorities") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long certificateAuthorities,
         @JsonProperty("decoys") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long decoys,
         @JsonProperty("environments_per_project") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long environmentsPerProject,
+        @JsonProperty("invites_per_day") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long invitesPerDay,
         @JsonProperty("kms_keys") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long kmsKeys,
         @JsonProperty("kms_operations_per_month") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long kmsOperationsPerMonth,
+        @JsonProperty("kms_operations_per_user") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long kmsOperationsPerUser,
+        @JsonProperty("linked_workspaces") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long linkedWorkspaces,
+        @JsonProperty("mcp_servers") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long mcpServers,
         @JsonProperty("projects") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long projects,
+        @JsonProperty("recording_gigabytes_per_user") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long recordingGigabytesPerUser,
         @JsonProperty("relayed_requests_per_month") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long relayedRequestsPerMonth,
+        @JsonProperty("relayed_requests_per_user") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long relayedRequestsPerUser,
         @JsonProperty("restore_days") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long restoreDays,
+        @JsonProperty("scan_repositories") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long scanRepositories,
+        @JsonProperty("service_accounts") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long serviceAccounts,
+        @JsonProperty("share_link_days") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long shareLinkDays,
+        @JsonProperty("share_link_views") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long shareLinkViews,
+        @JsonProperty("share_links") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long shareLinks,
         @JsonProperty("sso_connections") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long ssoConnections,
+        @JsonProperty("syncs") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long syncs,
         @JsonProperty("users") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long users,
         @JsonProperty("workload_identities") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Long workloadIdentities) {
 }

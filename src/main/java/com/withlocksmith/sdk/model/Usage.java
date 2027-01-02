@@ -8,19 +8,33 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 /**
  * How many the workspace has now, for the limits the API counts.
  *
+ * @param activeCertificates Certificates that are neither revoked nor past their end.
  * @param agents <code>agents</code>
+ * @param certificateAuthorities Certificate authorities that are not disabled.
  * @param kmsKeys KMS keys, except those whose deletion date has passed.
  * @param kmsOperationsThisMonth Successful KMS operations this calendar month (UTC).
+ * @param mcpServers Connected MCP servers.
  * @param projects <code>projects</code>
+ * @param scanRepositories Repositories scanned for secrets.
+ * @param serviceAccounts <code>service_accounts</code>
+ * @param shareLinks Share links that still open.
+ * @param syncs Syncs of an environment to another system.
  * @param users Members, and invites still open.
  * @param workloadIdentities <code>workload_identities</code>
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Usage(
+        @JsonProperty("active_certificates") long activeCertificates,
         @JsonProperty("agents") long agents,
+        @JsonProperty("certificate_authorities") long certificateAuthorities,
         @JsonProperty("kms_keys") long kmsKeys,
         @JsonProperty("kms_operations_this_month") long kmsOperationsThisMonth,
+        @JsonProperty("mcp_servers") long mcpServers,
         @JsonProperty("projects") long projects,
+        @JsonProperty("scan_repositories") long scanRepositories,
+        @JsonProperty("service_accounts") long serviceAccounts,
+        @JsonProperty("share_links") long shareLinks,
+        @JsonProperty("syncs") long syncs,
         @JsonProperty("users") long users,
         @JsonProperty("workload_identities") long workloadIdentities) {
 }

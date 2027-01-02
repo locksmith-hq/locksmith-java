@@ -12,13 +12,20 @@ import org.jspecify.annotations.Nullable;
  *
  * @param agentId <code>agent_id</code>
  * @param agentName <code>agent_name</code>
+ * @param approvalsGiven How many of them have.
+ * @param approvalsNeeded How many users have to approve it before the call goes through.
  * @param approveScope <code>approve_scope</code>
+ * @param canApprove Whether you may let this call through. The agent's own users may not where an owner or admin set a limit that asks first; they may still refuse.
+ * @param canApproveForAWhile Whether it can be approved for a while (<code>rule</code>). A <code>DELETE</code> is approved one call at a time, and so are a push, cloud credentials for production and a call whose gateway did not say what it acts on.
+ * @param canApproveOnce Whether it can be approved for this once (<code>call</code>). A connection to a database or an SSH server is approved for a while instead.
+ * @param chosenApprovers Users or groups were chosen to approve agents' calls in an environment whose key it uses: they do, or an owner or admin, and not the agent's own users.
  * @param createdAt <code>created_at</code>
  * @param decidedAt <code>decided_at</code>
  * @param decidedBy <code>decided_by</code>
  * @param decisionNote <code>decision_note</code>
  * @param expiresAt An open approval closes unanswered then.
  * @param id <code>id</code>
+ * @param kind <code>kind</code>
  * @param passUntil An approval lets calls through until then; one call is used once (<code>spent_at</code>).
  * @param preview <code>preview</code>
  * @param requestedBy The person of a user's agent, who is told the answer; none for an agent identity.
@@ -32,13 +39,20 @@ import org.jspecify.annotations.Nullable;
 public record AgentApproval(
         @JsonProperty("agent_id") String agentId,
         @JsonProperty("agent_name") String agentName,
+        @JsonProperty("approvals_given") int approvalsGiven,
+        @JsonProperty("approvals_needed") int approvalsNeeded,
         @JsonProperty("approve_scope") @Nullable ApproveScope approveScope,
+        @JsonProperty("can_approve") boolean canApprove,
+        @JsonProperty("can_approve_for_a_while") boolean canApproveForAWhile,
+        @JsonProperty("can_approve_once") boolean canApproveOnce,
+        @JsonProperty("chosen_approvers") boolean chosenApprovers,
         @JsonProperty("created_at") Instant createdAt,
         @JsonProperty("decided_at") @Nullable Instant decidedAt,
         @JsonProperty("decided_by") @Nullable String decidedBy,
         @JsonProperty("decision_note") String decisionNote,
         @JsonProperty("expires_at") Instant expiresAt,
         @JsonProperty("id") String id,
+        @JsonProperty("kind") ApprovalKind kind,
         @JsonProperty("pass_until") @Nullable Instant passUntil,
         @JsonProperty("preview") CallPreview preview,
         @JsonProperty("requested_by") @Nullable String requestedBy,

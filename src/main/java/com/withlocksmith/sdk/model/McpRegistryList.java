@@ -12,10 +12,12 @@ import org.jspecify.annotations.Nullable;
  * The API's <code>McpRegistryList</code>.
  *
  * @param items <code>items</code>
- * @param mirroredAt When the mirror last read the registry; <code>null</code> before its first run or when it is off.
+ * @param mirroredAt When the mirror this page came from last read the registry; <code>null</code> for a page read live.
+ * @param nextCursor Pass it as <code>cursor</code> for the next page; <code>null</code> on the last one. A page may hold fewer servers than <code>limit</code>, or none, and still have a next one.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record McpRegistryList(
         @JsonProperty("items") List<McpRegistryServer> items,
-        @JsonProperty("mirrored_at") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Instant mirroredAt) {
+        @JsonProperty("mirrored_at") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Instant mirroredAt,
+        @JsonProperty("next_cursor") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String nextCursor) {
 }

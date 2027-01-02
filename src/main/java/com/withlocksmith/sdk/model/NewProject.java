@@ -12,11 +12,13 @@ import org.jspecify.annotations.Nullable;
  *
  * @param description <code>description</code>
  * @param name <code>name</code>
+ * @param withDefaultEnvironments <code>false</code> makes the project without the workspace's default environments, for a client that creates its own. The default is <code>true</code>.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record NewProject(
         @JsonProperty("description") @Nullable String description,
-        @JsonProperty("name") String name) {
+        @JsonProperty("name") String name,
+        @JsonProperty("with_default_environments") @Nullable Boolean withDefaultEnvironments) {
     /** Starts a new one; set the required properties before {@link Builder#build()}. */
     public static Builder builder() {
         return new Builder();
@@ -26,6 +28,7 @@ public record NewProject(
     public static final class Builder {
         private @Nullable String description;
         private @Nullable String name;
+        private @Nullable Boolean withDefaultEnvironments;
 
         private Builder() {}
 
@@ -41,11 +44,18 @@ public record NewProject(
             return this;
         }
 
+        /** Sets <code>withDefaultEnvironments</code>. */
+        public Builder withDefaultEnvironments(@Nullable Boolean withDefaultEnvironments) {
+            this.withDefaultEnvironments = withDefaultEnvironments;
+            return this;
+        }
+
         /** The finished value. */
         public NewProject build() {
             return new NewProject(
                     description,
-                    Objects.requireNonNull(name, "name"));
+                    Objects.requireNonNull(name, "name"),
+                    withDefaultEnvironments);
         }
     }
 }

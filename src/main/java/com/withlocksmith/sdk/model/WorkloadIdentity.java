@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @param access <code>wag</code> only: what every new agent of the platform starts with. Empty for the other kinds.
  * @param agentId The agent the workload signs in as. <code>null</code> for <code>wag</code>: an agent platform names no agent, each of its agents is an agent of its own.
- * @param audience <code>audience</code>
+ * @param audience The <code>aud</code> the external token must carry. For <code>wag</code>, the issuer URL to give the platform.
  * @param conditions <code>conditions</code>
  * @param createdAt <code>created_at</code>
  * @param handle <code>lsw_...</code>: names the org and this policy. Not a secret.

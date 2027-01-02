@@ -11,31 +11,28 @@ import org.jspecify.annotations.Nullable;
 /**
  * The API's <code>NewConnection</code>.
  *
- * @param allProjects Whether every project of the workspace may use it. Without it: yes when a workspace owner or admin connects, otherwise only <code>project_id</code>. Only owners and admins may set it.
+ * @param allProjects Whether every project of the workspace may use it, in any environment. Without it: yes for a connection with no project, otherwise only <code>project_id</code>. Only owners and admins may set it.
  * @param authMethod One of the provider's sign-in methods.
- * @param checkScope Where the check signs in when the provider checks on a target (a repository-scoped token): the first sync's scope fields named by the provider's <code>check_scope</code>. Ignored by providers that check the sign-in alone.
  * @param config <code>config</code>
  * @param credentials Sensitive: left out of toString.
- * @param name 1 to 100 characters, unique in the project.
- * @param projectId <code>project_id</code>
+ * @param name 1 to 100 characters, unique in the project, or among the connections with no project.
+ * @param projectId The project it belongs to. Without it the connection belongs to the workspace and needs no project at all: only owners and admins make one, and it signs in with a token or sign-in sealed for the workspace (<code>/v1/integrations/credentials</code>, <code>/v1/integrations/oauth-flows</code>), never with a project's secret.
  * @param provider A provider id from <code>GET /v1/integrations/providers</code>.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record NewConnection(
         @JsonProperty("all_projects") @Nullable Boolean allProjects,
         @JsonProperty("auth_method") String authMethod,
-        @JsonProperty("check_scope") @Nullable Map<String, String> checkScope,
         @JsonProperty("config") @Nullable Map<String, String> config,
         @JsonProperty("credentials") @Nullable Map<String, CredentialRef> credentials,
         @JsonProperty("name") String name,
-        @JsonProperty("project_id") String projectId,
+        @JsonProperty("project_id") @Nullable String projectId,
         @JsonProperty("provider") String provider) {
     /** The record with its sensitive properties redacted. */
     @Override
     public String toString() {
         return "NewConnection[" + "allProjects=" + allProjects
                 + ", " + "authMethod=" + authMethod
-                + ", " + "checkScope=" + checkScope
                 + ", " + "config=" + config
                 + ", " + "credentials=[REDACTED]"
                 + ", " + "name=" + name
@@ -52,7 +49,6 @@ public record NewConnection(
     public static final class Builder {
         private @Nullable Boolean allProjects;
         private @Nullable String authMethod;
-        private @Nullable Map<String, String> checkScope;
         private @Nullable Map<String, String> config;
         private @Nullable Map<String, CredentialRef> credentials;
         private @Nullable String name;
@@ -70,12 +66,6 @@ public record NewConnection(
         /** Sets <code>authMethod</code> (required). */
         public Builder authMethod(String authMethod) {
             this.authMethod = authMethod;
-            return this;
-        }
-
-        /** Sets <code>checkScope</code>. */
-        public Builder checkScope(@Nullable Map<String, String> checkScope) {
-            this.checkScope = checkScope;
             return this;
         }
 
@@ -97,8 +87,8 @@ public record NewConnection(
             return this;
         }
 
-        /** Sets <code>projectId</code> (required). */
-        public Builder projectId(String projectId) {
+        /** Sets <code>projectId</code>. */
+        public Builder projectId(@Nullable String projectId) {
             this.projectId = projectId;
             return this;
         }
@@ -114,11 +104,10 @@ public record NewConnection(
             return new NewConnection(
                     allProjects,
                     Objects.requireNonNull(authMethod, "authMethod"),
-                    checkScope,
                     config,
                     credentials,
                     Objects.requireNonNull(name, "name"),
-                    Objects.requireNonNull(projectId, "projectId"),
+                    projectId,
                     Objects.requireNonNull(provider, "provider"));
         }
     }

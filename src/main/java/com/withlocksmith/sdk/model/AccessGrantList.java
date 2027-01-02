@@ -5,15 +5,18 @@ package com.withlocksmith.sdk.model;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The API's <code>AccessGrantList</code>.
  *
  * @param items <code>items</code>
- * @param truncated More exist than one answer lists (at most 1000).
+ * @param next The <code>cursor</code> of the next page; absent on the last one.
+ * @param truncated More exist than one answer lists (at most 1000): read on with <code>next</code>.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record AccessGrantList(
         @JsonProperty("items") List<AccessGrant> items,
+        @JsonProperty("next") @Nullable String next,
         @JsonProperty("truncated") boolean truncated) {
 }

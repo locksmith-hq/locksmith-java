@@ -26,6 +26,12 @@ public record BindingKind(@JsonValue String value) {
     /** <code>aws</code> */
     public static final BindingKind AWS = new BindingKind("aws");
 
+    /** <code>gcp</code> */
+    public static final BindingKind GCP = new BindingKind("gcp");
+
+    /** <code>ssh</code> */
+    public static final BindingKind SSH = new BindingKind("ssh");
+
     /** <code>mcp</code> */
     public static final BindingKind MCP = new BindingKind("mcp");
 

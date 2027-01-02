@@ -5,22 +5,29 @@ package com.withlocksmith.sdk.model;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.Instant;
+import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The API's <code>McpTool</code>.
  *
- * @param changedAt When the server last changed the tool's description: its review was cleared then.
- * @param description The tool's description as the server last gave it (at most 2000 characters), refreshed each time the gateway lists the tools. The server's own words: untrusted, shown as plain text. <code>null</code> when it gave none, or before the gateway first sent it.
+ * @param changedAt When the server last changed the tool's description. Newer than <code>reviewed_at</code>: it waits for a review.
+ * @param description The tool's description as the server last gave it (at most 2000 characters), refreshed each time the gateway lists the tools. The server's own words: untrusted, shown as plain text, with characters that hide or reorder others written out (<code>&#92;u&#123;202e&#125;</code>). <code>null</code> when it gave none, or before the gateway first sent it.
  * @param destructiveHint <code>destructive_hint</code>
  * @param firstSeen <code>first_seen</code>
+ * @param hintsChangedAt When the server last changed, added or removed a hint. Newer than <code>reviewed_at</code>: it waits for a review.
  * @param lastSeen <code>last_seen</code>
  * @param name <code>name</code>
+ * @param parameterChanges Every parameter that differs from what a review last saw, also one that refuses no call, at most 20, those that can refuse a call first. Empty unless <code>schema_changed_at</code> is set.
  * @param previousDescription What the description said before the server changed it (see <code>changed_at</code>), so a review can show the old text next to the new. Further changes before anyone reviews it keep this text, so it stays the last text a review saw (or the first the gateway saw). The server's own words: untrusted, shown as plain text. <code>null</code> when it never changed, or when the gateway had not sent the text before the change.
+ * @param previousDestructiveHint <code>previous_destructive_hint</code>
+ * @param previousReadOnlyHint What the server's hints were when a review last saw them, or first; <code>null</code> before <code>hints_changed_at</code> is set, and for a hint the server did not give.
  * @param readOnlyHint What the server says about the tool; a hint, not a review.
  * @param reviewedAt <code>reviewed_at</code>
  * @param reviewedBy <code>reviewed_by</code>
  * @param risk <code>risk</code>
+ * @param schemaChangedAt When the server last changed the tool's input schema in a way that can refuse a call that worked. Newer than <code>reviewed_at</code>: it waits for a review.
+ * @param schemaChanges What that change was, one line per parameter (<code>path: now required</code>), at most 20. The names are the server's own: untrusted, shown as plain text, with characters that hide or reorder others written out.
  * @param title <code>title</code>
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -29,12 +36,18 @@ public record McpTool(
         @JsonProperty("description") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String description,
         @JsonProperty("destructive_hint") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Boolean destructiveHint,
         @JsonProperty("first_seen") Instant firstSeen,
+        @JsonProperty("hints_changed_at") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Instant hintsChangedAt,
         @JsonProperty("last_seen") Instant lastSeen,
         @JsonProperty("name") String name,
+        @JsonProperty("parameter_changes") List<McpParameterChange> parameterChanges,
         @JsonProperty("previous_description") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String previousDescription,
+        @JsonProperty("previous_destructive_hint") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Boolean previousDestructiveHint,
+        @JsonProperty("previous_read_only_hint") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Boolean previousReadOnlyHint,
         @JsonProperty("read_only_hint") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Boolean readOnlyHint,
         @JsonProperty("reviewed_at") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Instant reviewedAt,
         @JsonProperty("reviewed_by") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String reviewedBy,
         @JsonProperty("risk") ToolRisk risk,
+        @JsonProperty("schema_changed_at") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable Instant schemaChangedAt,
+        @JsonProperty("schema_changes") List<String> schemaChanges,
         @JsonProperty("title") @JsonInclude(JsonInclude.Include.ALWAYS) @Nullable String title) {
 }

@@ -16,6 +16,7 @@ import org.jspecify.annotations.Nullable;
  * @param projectGrantMax <code>project_grant_max</code>
  * @param url <code>url</code>
  * @param userInput <code>user_input</code>
+ * @param whenToolChanges <code>when_tool_changes</code>
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record McpServerPatch(
@@ -25,7 +26,8 @@ public record McpServerPatch(
         @JsonProperty("enabled") @Nullable Boolean enabled,
         @JsonProperty("project_grant_max") @Nullable GrantMax projectGrantMax,
         @JsonProperty("url") @Nullable String url,
-        @JsonProperty("user_input") @Nullable UserInput userInput) {
+        @JsonProperty("user_input") @Nullable UserInput userInput,
+        @JsonProperty("when_tool_changes") @Nullable McpChangePolicyBody whenToolChanges) {
     /** Starts a new one; set the required properties before {@link Builder#build()}. */
     public static Builder builder() {
         return new Builder();
@@ -40,6 +42,7 @@ public record McpServerPatch(
         private @Nullable GrantMax projectGrantMax;
         private @Nullable String url;
         private @Nullable UserInput userInput;
+        private @Nullable McpChangePolicyBody whenToolChanges;
 
         private Builder() {}
 
@@ -85,6 +88,12 @@ public record McpServerPatch(
             return this;
         }
 
+        /** Sets <code>whenToolChanges</code>. */
+        public Builder whenToolChanges(@Nullable McpChangePolicyBody whenToolChanges) {
+            this.whenToolChanges = whenToolChanges;
+            return this;
+        }
+
         /** The finished value. */
         public McpServerPatch build() {
             return new McpServerPatch(
@@ -94,7 +103,8 @@ public record McpServerPatch(
                     enabled,
                     projectGrantMax,
                     url,
-                    userInput);
+                    userInput,
+                    whenToolChanges);
         }
     }
 }
